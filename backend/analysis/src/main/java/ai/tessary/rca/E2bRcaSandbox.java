@@ -11,6 +11,7 @@ import ai.tessary.agentrun.ProviderStop;
 import ai.tessary.agentrun.RunSteps;
 import ai.tessary.agentrun.StepWords;
 import ai.tessary.config.RcaProperties;
+import ai.tessary.llm.telemetry.AgentTraces;
 import ai.tessary.llmspi.ModelLane;
 import ai.tessary.open.errors.AgentRunError;
 import ai.tessary.open.errors.RcaError;
@@ -61,6 +62,7 @@ public class E2bRcaSandbox implements RcaSandbox {
     private final AgentRunRepository runs;
     private final AgentModels models;
     private final Tracer tracer;
+    private final AgentTraces traces;
     private final ObjectMapper mapper;
 
     public E2bRcaSandbox(
@@ -69,12 +71,14 @@ public class E2bRcaSandbox implements RcaSandbox {
             AgentRunRepository runs,
             AgentModels models,
             OpenTelemetry openTelemetry,
+            AgentTraces traces,
             ObjectMapper mapper) {
         this.props = props;
         this.runner = runner;
         this.runs = runs;
         this.models = models;
         this.tracer = openTelemetry.getTracer("ai.tessary.rca");
+        this.traces = traces;
         this.mapper = mapper;
     }
 
@@ -87,7 +91,7 @@ public class E2bRcaSandbox implements RcaSandbox {
     public SandboxRun run(SandboxRequest req) {
         RcaProperties.Agentic cfg = props.agentic();
         Span span = tracer.spanBuilder(OPERATION)
-                .setNoParent()
+                .setParent(traces.newTrace(req.projectId(), OPERATION))
                 .setSpanKind(SpanKind.CLIENT)
                 .startSpan();
         try (var _ = span.makeCurrent()) {
@@ -98,6 +102,7 @@ public class E2bRcaSandbox implements RcaSandbox {
             span.setAttribute("tessary.head_sha", req.headSha() == null ? "" : req.headSha());
             // Without the discriminator the trace store never types this as a generation.
             span.setAttribute("gen_ai.operation.name", AgentSpanTelemetry.OP_INVOKE_AGENT);
+            span.setAttribute("gen_ai.agent.name", OPERATION);
             span.setAttribute(
                     "gen_ai.request.model",
                     models.resolve(req.projectId(), ModelLane.RCA).model());

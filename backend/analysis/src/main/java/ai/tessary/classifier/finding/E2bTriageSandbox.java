@@ -11,6 +11,7 @@ import ai.tessary.agentrun.ProviderStop;
 import ai.tessary.agentrun.RunSteps;
 import ai.tessary.agentrun.StepWords;
 import ai.tessary.config.ObserverProperties;
+import ai.tessary.llm.telemetry.AgentTraces;
 import ai.tessary.llmspi.ModelLane;
 import ai.tessary.open.errors.AgentRunError;
 import ai.tessary.open.errors.ClassifierError;
@@ -56,6 +57,7 @@ public class E2bTriageSandbox implements TriageSandbox {
     private final AgentRunRepository runs;
     private final AgentModels models;
     private final Tracer tracer;
+    private final AgentTraces traces;
     private final ObjectMapper mapper;
 
     public E2bTriageSandbox(
@@ -64,6 +66,7 @@ public class E2bTriageSandbox implements TriageSandbox {
             AgentRunRepository runs,
             AgentModels models,
             OpenTelemetry openTelemetry,
+            AgentTraces traces,
             ObjectMapper mapper) {
         this.props = props;
         this.runner = runner;
@@ -71,6 +74,7 @@ public class E2bTriageSandbox implements TriageSandbox {
         this.models = models;
         // The class's own package, as every other sandbox here does.
         this.tracer = openTelemetry.getTracer("ai.tessary.classifier.finding");
+        this.traces = traces;
         this.mapper = mapper;
     }
 
@@ -84,7 +88,7 @@ public class E2bTriageSandbox implements TriageSandbox {
     public Optional<SandboxRun> run(SandboxRequest req) {
         ObserverProperties.Agentic cfg = props.getAgentic();
         Span span = tracer.spanBuilder(OPERATION)
-                .setNoParent()
+                .setParent(traces.newTrace(req.projectId(), OPERATION))
                 .setSpanKind(SpanKind.CLIENT)
                 .startSpan();
         try (var _ = span.makeCurrent()) {
@@ -94,6 +98,7 @@ public class E2bTriageSandbox implements TriageSandbox {
             span.setAttribute("tessary.triage.finding_id", req.findingId());
             // Without the discriminator the trace store never types this as a generation.
             span.setAttribute("gen_ai.operation.name", AgentSpanTelemetry.OP_INVOKE_AGENT);
+            span.setAttribute("gen_ai.agent.name", OPERATION);
             span.setAttribute(
                     "gen_ai.request.model",
                     models.resolve(req.projectId(), ModelLane.TRIAGE).model());

@@ -23,6 +23,25 @@
     </description>
 
     <dependencies>
+        <!-- TessaryContext: the call site and the self-telemetry exclusion on agent traces (AgentTraces). -->
+        <dependency>
+            <groupId>ai.tessary</groupId>
+            <artifactId>tessary-sdk</artifactId>
+            <exclusions>
+                <!-- The app sends OTLP over OkHttp already; two HTTP senders on the classpath make the exporter
+                     pick one arbitrarily and warn. -->
+                <exclusion>
+                    <groupId>io.opentelemetry</groupId>
+                    <artifactId>opentelemetry-exporter-sender-jdk</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- An OTLP sender for SelfTelemetryEndToEndTest; the app itself gets OkHttp from the starters. -->
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-exporter-sender-okhttp</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>ai.tessary</groupId>
             <artifactId>product</artifactId>

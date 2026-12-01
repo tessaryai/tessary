@@ -21,6 +21,7 @@ import ai.tessary.agentrun.ProviderStop;
 import ai.tessary.agentrun.StepWords;
 import ai.tessary.config.ObserverProperties;
 import ai.tessary.llm.ModelProvider;
+import ai.tessary.llm.telemetry.AgentTraces;
 import ai.tessary.llmspi.ModelLane;
 import ai.tessary.open.errors.AgentRunError;
 import ai.tessary.open.errors.ClassifierError;
@@ -89,7 +90,7 @@ class E2bTriageSandboxTest {
         when(otel.getTracer(anyString())).thenReturn(tracer);
         ObserverProperties props =
                 Props.of(ObserverProperties.class, "agentic.timeout-ms", 1_800_000, "agentic.max-turns", 52);
-        return new E2bTriageSandbox(props, runner, runs, models, otel, MAPPER);
+        return new E2bTriageSandbox(props, runner, runs, models, otel, AgentTraces.none(), MAPPER);
     }
 
     /**

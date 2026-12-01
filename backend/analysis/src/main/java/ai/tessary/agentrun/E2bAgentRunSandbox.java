@@ -6,6 +6,7 @@ import static ai.tessary.sandbox.AgentSpanTelemetry.markError;
 import ai.tessary.config.AgentRunProperties;
 import ai.tessary.config.ObserverProperties;
 import ai.tessary.llm.ModelsDevRates;
+import ai.tessary.llm.telemetry.AgentTraces;
 import ai.tessary.open.errors.AgentRunError;
 import ai.tessary.open.errors.CommonError;
 import ai.tessary.open.errors.TessaryException;
@@ -59,6 +60,7 @@ public class E2bAgentRunSandbox implements AgentRunSandbox {
     private final ObserverProperties observerProps;
     private final LlmUsageAccountant usage;
     private final Tracer tracer;
+    private final AgentTraces traces;
     private final ObjectMapper mapper;
     private final HttpClient client;
 
@@ -68,12 +70,14 @@ public class E2bAgentRunSandbox implements AgentRunSandbox {
             ObserverProperties observerProps,
             LlmUsageAccountant usage,
             OpenTelemetry openTelemetry,
+            AgentTraces traces,
             ObjectMapper mapper) {
         this(
                 props,
                 observerProps,
                 usage,
                 openTelemetry,
+                traces,
                 mapper,
                 HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build());
     }
@@ -83,12 +87,14 @@ public class E2bAgentRunSandbox implements AgentRunSandbox {
             ObserverProperties observerProps,
             LlmUsageAccountant usage,
             OpenTelemetry openTelemetry,
+            AgentTraces traces,
             ObjectMapper mapper,
             HttpClient client) {
         this.props = props;
         this.observerProps = observerProps;
         this.usage = usage;
         this.tracer = openTelemetry.getTracer("ai.tessary.agentrun");
+        this.traces = traces;
         this.mapper = mapper;
         this.client = client;
     }
@@ -105,7 +111,7 @@ public class E2bAgentRunSandbox implements AgentRunSandbox {
             throw new TessaryException(AgentRunError.LAUNCHER_MISCONFIGURED, NO_LAUNCHER);
         }
         Span span = tracer.spanBuilder(OPERATION)
-                .setNoParent()
+                .setParent(traces.newTrace(req.projectId(), OPERATION + "/" + req.lane()))
                 .setSpanKind(SpanKind.CLIENT)
                 .startSpan();
         try (var _ = span.makeCurrent()) {
@@ -117,6 +123,7 @@ public class E2bAgentRunSandbox implements AgentRunSandbox {
             span.setAttribute("tessary.agentrun.subject_id", req.subject().id());
             span.setAttribute("tessary.head_sha", req.headSha() == null ? "" : req.headSha());
             span.setAttribute("gen_ai.operation.name", AgentSpanTelemetry.OP_INVOKE_AGENT);
+            span.setAttribute("gen_ai.agent.name", OPERATION);
             span.setAttribute("gen_ai.request.model", req.model());
 
             Instant runStart = Instant.now();

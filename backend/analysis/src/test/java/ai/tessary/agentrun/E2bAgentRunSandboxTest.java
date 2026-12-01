@@ -13,6 +13,7 @@ import ai.tessary.config.ObserverProperties;
 import ai.tessary.llm.AgenticCredentialResolver;
 import ai.tessary.llm.ModelProvider;
 import ai.tessary.llm.ModelsDevRates;
+import ai.tessary.llm.telemetry.AgentTraces;
 import ai.tessary.open.errors.AgentRunError;
 import ai.tessary.open.errors.CommonError;
 import ai.tessary.open.errors.TessaryException;
@@ -75,7 +76,7 @@ class E2bAgentRunSandboxTest {
     }
 
     private E2bAgentRunSandbox sandbox(AgentRunProperties props, ObserverProperties observer, HttpClient client) {
-        return new E2bAgentRunSandbox(props, observer, usage, OpenTelemetry.noop(), MAPPER, client);
+        return new E2bAgentRunSandbox(props, observer, usage, OpenTelemetry.noop(), AgentTraces.none(), MAPPER, client);
     }
 
     private E2bAgentRunSandbox sandbox(HttpClient client) {
@@ -128,8 +129,8 @@ class E2bAgentRunSandboxTest {
     @Test
     void theSandboxSpringBuildsAnswersUnderTheDefaultSandboxKey() {
         AgentRunProperties defaults = Props.of(AgentRunProperties.class);
-        E2bAgentRunSandbox built =
-                new E2bAgentRunSandbox(defaults, observer("", ""), usage, OpenTelemetry.noop(), MAPPER);
+        E2bAgentRunSandbox built = new E2bAgentRunSandbox(
+                defaults, observer("", ""), usage, OpenTelemetry.noop(), AgentTraces.none(), MAPPER);
 
         assertEquals(defaults.sandbox(), built.key());
     }

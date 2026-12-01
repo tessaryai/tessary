@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.Mockito.mock;
 
 import ai.tessary.llm.ModelProvider;
+import ai.tessary.llm.telemetry.AgentTraces;
 import ai.tessary.pricing.PlatformCallPricer;
 import ai.tessary.usage.LlmUsageAccountant;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -66,6 +67,7 @@ class JevDecisionClientLiveIT {
                 HttpClient.newHttpClient(),
                 mapper,
                 OpenTelemetry.noop(),
+                AgentTraces.none(),
                 mock(PlatformCallPricer.class),
                 mock(LlmUsageAccountant.class),
                 Thread::sleep,

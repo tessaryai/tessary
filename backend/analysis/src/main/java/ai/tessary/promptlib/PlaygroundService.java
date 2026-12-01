@@ -10,6 +10,7 @@ import ai.tessary.llm.chat.ChatRequest;
 import ai.tessary.llm.chat.ChatResult;
 import ai.tessary.llm.chat.ChatTarget;
 import ai.tessary.llm.chat.ChatUsage;
+import ai.tessary.llm.telemetry.AgentTraces;
 import ai.tessary.open.errors.CommonError;
 import ai.tessary.open.errors.PlaygroundError;
 import ai.tessary.open.errors.TessaryException;
@@ -68,6 +69,7 @@ public class PlaygroundService {
     private final PlatformCallPricer pricer;
     private final LlmUsageAccountant accountant;
     private final Tracer tracer;
+    private final AgentTraces traces;
     private final int maxOutputTokens;
     private final int concurrency;
     private final RunPermits permits;
@@ -79,6 +81,7 @@ public class PlaygroundService {
             PlatformCallPricer pricer,
             LlmUsageAccountant accountant,
             OpenTelemetry openTelemetry,
+            AgentTraces traces,
             ChatProperties props) {
         this.prompts = prompts;
         this.targets = targets;
@@ -86,6 +89,7 @@ public class PlaygroundService {
         this.pricer = pricer;
         this.accountant = accountant;
         this.tracer = openTelemetry.getTracer("ai.tessary.llm");
+        this.traces = traces;
         this.maxOutputTokens = props.maxOutputTokens();
         this.concurrency = Math.max(1, props.concurrency());
         this.permits = new RunPermits(concurrency, Math.max(1, concurrency / 2));
@@ -187,7 +191,7 @@ public class PlaygroundService {
     private Span startSpan(String projectId, ChatTarget target, @Nullable Subject subject) {
         SpanBuilder builder = tracer.spanBuilder(SPAN_NAME)
                 .setSpanKind(SpanKind.CLIENT)
-                .setNoParent()
+                .setParent(traces.newTrace(projectId, LANE))
                 .setAttribute("gen_ai.operation.name", "chat")
                 .setAttribute("gen_ai.system", target.provider().name().toLowerCase(Locale.ROOT))
                 .setAttribute("gen_ai.request.model", target.modelId())

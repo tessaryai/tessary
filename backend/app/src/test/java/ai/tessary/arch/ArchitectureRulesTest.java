@@ -29,8 +29,22 @@ import java.util.stream.Collectors;
  * Package-by-feature conventions from {@code devdocs/reference/architecture.md} and the coding
  * rules from {@code AGENTS.md}, enforced as tests via ArchUnit JUnit 5.
  */
-@AnalyzeClasses(packages = "ai.tessary", importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(
+        packages = "ai.tessary",
+        importOptions = {ImportOption.DoNotIncludeTests.class, ArchitectureRulesTest.NotTheTessarySdk.class})
 public class ArchitectureRulesTest {
+
+    /**
+     * The Tessary Java SDK (tessary-sdk, tessary-spring-boot-*) shares the {@code ai.tessary} package but is a
+     * dependency with its own conventions: it logs through java.util.logging so it needs no logging library.
+     */
+    public static final class NotTheTessarySdk implements ImportOption {
+        @Override
+        public boolean includes(com.tngtech.archunit.core.importer.Location location) {
+            return !location.matches(
+                    java.util.regex.Pattern.compile(".*/tessary-(sdk|spring-boot-[a-z]+)-[^/]+\\.jar!/.*"));
+        }
+    }
 
     private static final String BASE = "ai.tessary";
 
