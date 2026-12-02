@@ -2,8 +2,11 @@
 package ai.tessary.llm.telemetry;
 
 import ai.tessary.TessaryContext;
+import com.google.errorprone.annotations.MustBeClosed;
 import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.api.trace.SpanBuilder;
 import io.opentelemetry.context.Context;
+import io.opentelemetry.context.Scope;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
@@ -34,6 +37,25 @@ public class AgentTraces {
     /** No self-telemetry project: nothing is excluded. */
     public static AgentTraces none() {
         return new AgentTraces(new SelfTelemetryProperties(null));
+    }
+
+    /**
+     * Starts the root span of a new agent trace on {@code projectId}. Run the work inside {@link Trace#makeCurrent()},
+     * never {@code span.makeCurrent()}: the span alone drops the scope, so the LLM-call spans started inside lose the
+     * call site and, on the self-telemetry project, the exclusion.
+     */
+    public Trace start(SpanBuilder root, @Nullable String projectId, String callSite) {
+        Context parent = newTrace(projectId, callSite);
+        Span span = root.setParent(parent).startSpan();
+        return new Trace(span, parent.with(span));
+    }
+
+    /** A started agent trace: its root span, and the context (scope and span) to make current around the work. */
+    public record Trace(Span span, Context context) {
+        @MustBeClosed
+        public Scope makeCurrent() {
+            return context.makeCurrent();
+        }
     }
 
     /** The parent for a new agent trace on {@code projectId}: no parent span, the current context, and the scope. */

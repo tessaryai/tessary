@@ -113,8 +113,9 @@ public class PlaygroundService {
         ChatTarget target = targets.resolve(orgId, req.provider(), req.model());
 
         if (!permits.tryAcquire(orgId)) throw new TessaryException(PlaygroundError.BUSY);
-        Span span = startSpan(projectId, target, subject);
-        try (var _ = span.makeCurrent()) {
+        AgentTraces.Trace trace = startTrace(projectId, target, subject);
+        Span span = trace.span();
+        try (var _ = trace.makeCurrent()) {
             ChatResult result;
             try {
                 result = chat.complete(target, request);
@@ -188,17 +189,16 @@ public class PlaygroundService {
                 .orElseGet(() -> new Priced(null, "unpriced", null));
     }
 
-    private Span startSpan(String projectId, ChatTarget target, @Nullable Subject subject) {
+    private AgentTraces.Trace startTrace(String projectId, ChatTarget target, @Nullable Subject subject) {
         SpanBuilder builder = tracer.spanBuilder(SPAN_NAME)
                 .setSpanKind(SpanKind.CLIENT)
-                .setParent(traces.newTrace(projectId, LANE))
                 .setAttribute("gen_ai.operation.name", "chat")
                 .setAttribute("gen_ai.system", target.provider().name().toLowerCase(Locale.ROOT))
                 .setAttribute("gen_ai.request.model", target.modelId())
                 .setAttribute("tessary.project.id", projectId)
                 .setAttribute("tessary.lane", LANE);
         if (subject != null) builder.setAttribute(PROMPT_VERSION_ID, subject.id());
-        return builder.startSpan();
+        return traces.start(builder, projectId, LANE);
     }
 
     private static void recordResponse(Span span, ChatResult result, Priced priced) {

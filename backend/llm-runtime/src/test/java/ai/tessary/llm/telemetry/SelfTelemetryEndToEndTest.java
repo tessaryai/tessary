@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import ai.tessary.FlushResult;
 import ai.tessary.Tessary;
-import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Scope;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
@@ -49,19 +48,25 @@ class SelfTelemetryEndToEndTest {
 
             result = tessary.flush(Duration.ofSeconds(20));
         }
-        assertEquals(1, result.exported() + result.failed() + result.dropped() + result.pending(), result.toString());
+        // The customer's decision call and the LLM call inside it; nothing from the self-telemetry project or the
+        // export.
+        assertEquals(2, result.exported() + result.failed() + result.dropped() + result.pending(), result.toString());
     }
 
     private static void decision(Tracer tracer, AgentTraces traces, String projectId) {
-        Span span = tracer.spanBuilder("decision-call")
-                .setParent(traces.newTrace(projectId, "decision/frustration"))
-                .setAttribute("gen_ai.operation.name", "chat")
-                .setAttribute("gen_ai.request.model", "claude-sonnet-5-5")
-                .startSpan();
-        try (Scope ignored = span.makeCurrent()) {
-            // the call itself
+        AgentTraces.Trace trace = traces.start(
+                tracer.spanBuilder("decision-call").setAttribute("gen_ai.operation.name", "decision"),
+                projectId,
+                "decision/frustration");
+        try (Scope ignored = trace.makeCurrent()) {
+            // Bug: an LLM call started inside a self-telemetry trace escaped its exclusion.
+            tracer.spanBuilder("chat claude-sonnet-5-5")
+                    .setAttribute("gen_ai.operation.name", "chat")
+                    .setAttribute("gen_ai.request.model", "claude-sonnet-5-5")
+                    .startSpan()
+                    .end();
         } finally {
-            span.end();
+            trace.span().end();
         }
     }
 }
