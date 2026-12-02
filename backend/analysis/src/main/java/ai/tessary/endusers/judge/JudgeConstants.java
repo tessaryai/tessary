@@ -2,9 +2,8 @@
 package ai.tessary.endusers.judge;
 
 /**
- * The constants of the v3 logic in one place: spec section 10, the values the reference {@code logic.py} writes inline,
- * and the level 2 guards. Each value carries its spec tag: [L] learned, [U] universal, [S] start value, [T:vN] tested
- * in that harness run, [P] label-free measurement, [N] not tested, [IS] chosen in sample, [L2] level 2 guard, [ref] the
+ * The constants of the judge in one place, with the values the reference judge writes inline and the guards. Each value carries a tag: [L] learned, [U] universal, [S] start value, [T:vN] tested
+ * in that harness run, [P] label-free measurement, [N] not tested, [IS] chosen in sample, [L2] guard, [ref] the
  * reference code. Do not tune [S] or [IS] values on product data before the first real-telemetry test.
  */
 public final class JudgeConstants {

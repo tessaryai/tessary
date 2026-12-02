@@ -45,9 +45,9 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
- * ID loss and ID change of spec 3.4, ported from the reference {@code logic.py}. The weekly tables read routes not of
+ * ID loss and ID change, ported from the reference judge. The weekly tables read routes not of
  * class C; a week is a whole week ({@code day / 7}) from the first whole week after {@code t0} to the week before the
- * one that holds {@code D}. ID loss has no gate on {@code kappa} (reading 5 of spec 5). Every event that the aliases do
+ * one that holds {@code D}. ID loss has no gate on {@code kappa}. Every event that the aliases do
  * not solve holds its vanished IDs; when the aliases solve every event, no ID change is reported.
  */
 public final class IdChannel {
@@ -62,7 +62,7 @@ public final class IdChannel {
     private static final int VANISH_MIN_DAYS = 3; // [ref]
     private static final int CHANGE_MIN_COVERED = 30; // [ref]
     private static final int CHANGE_MIN_WEEKS = 5; // [ref]
-    private static final int SHARE_BEFORE_DAYS = 56; // the 8 normal weeks of spec 3.4
+    private static final int SHARE_BEFORE_DAYS = 56; // the 8 normal weeks
     private static final String APP = "app";
     private static final String APP_GROUP = "(app)";
 

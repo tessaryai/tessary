@@ -49,7 +49,7 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Banners, limit lines and trust numbers of spec 9 (reference lines 3937 to 4001) with the level 2 guards. The backend
+ * Banners, limit lines and trust numbers with the guards. The backend
  * gives codes and numbers by snake_case name; the frontend words them.
  *
  * <p>Banners, one per fact, in the order of {@link BannerCode}: {@code page_refusal} (the page's reason numbers);
@@ -73,7 +73,7 @@ public final class PageNotes {
     private static final int CLOSED_BANNER_DAYS = 56; // [ref]
     private static final int SAME_EVENT_DAYS = 7; // [ref]
     private static final int NO_ANCHOR_DAYS = 28; // [ref]
-    private static final int RETURN_CYCLE_SPAN_PARTS = 3; // spec 9
+    private static final int RETURN_CYCLE_SPAN_PARTS = 3;
 
     private PageNotes() {}
 
@@ -276,7 +276,7 @@ public final class PageNotes {
     }
 
     /**
-     * The trust numbers of spec 6.2: none without a past check or when some IDs are replaced; with the caveat "this
+     * The trust numbers: none without a past check or when some IDs are replaced; with the caveat "this
      * checks IDs, not people" when the tracer cannot test.
      */
     public static @Nullable TrustNumbers trust(StopOdds odds, TracerResult tracer) {
@@ -313,8 +313,8 @@ public final class PageNotes {
     }
 
     /**
-     * The one-day line of spec 3.3. With the {@code mixed-id-formats} guard it is printed, never cut, when a format
-     * that holds a covered ID has a one-day share of 0.3 or more; otherwise v3's line for an app with a single format
+     * The one-day line. With the {@code mixed-id-formats} guard it is printed, never cut, when a format
+     * that holds a covered ID has a one-day share of 0.3 or more; otherwise the line for an app with a single format
      * stands.
      */
     private static @Nullable LimitLine oneDayLine(Inputs in, int ids) {

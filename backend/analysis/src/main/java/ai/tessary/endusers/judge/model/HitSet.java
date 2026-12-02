@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/** The hits of each issue (spec 8.1, 8.2), by lineage key. */
+/** The hits of each issue, by lineage key. */
 public record HitSet(Map<String, LineageHits> byLineage) {
 
     /**

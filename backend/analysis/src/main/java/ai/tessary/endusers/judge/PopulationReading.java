@@ -16,7 +16,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The second contrast of spec 8.6 (reading 22): the trials of all users of the reach, exposed or not, in
+ * The second contrast: the trials of all users of the reach, exposed or not, in
  * [{@code first_ev}, min({@code D - 1}, {@code last_ev + H})] against the trials of the 28 days before {@code first_ev},
  * in the cells of 8.4 without the week and without "other issue", each trial with weight 1. A real cause adds stops, so
  * the total rises; a detector that only marks IDs about to stop moves stops from "not hit" to "hit", and the total does

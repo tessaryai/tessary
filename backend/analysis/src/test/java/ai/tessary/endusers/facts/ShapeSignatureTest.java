@@ -11,7 +11,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * The shape key and account cluster of spec 3.3, saved before the ID text is deleted. A shape that differs from the
+ * The shape key and account cluster, saved before the ID text is deleted. A shape that differs from the
  * reference puts IDs in the wrong group, and a cluster that forms too easily splits issue estimates by account.
  */
 class ShapeSignatureTest {

@@ -38,7 +38,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /**
- * The ID channel decides whether a wave of silent IDs is a wave of stops (spec 3.4). An ID loss missed, or found on a
+ * The ID channel decides whether a wave of silent IDs is a wave of stops. An ID loss missed, or found on a
  * one-week blip, moves every stop count after the onset; an ID change found on less than all four conditions, or not
  * solved by the aliases, takes real stops out of the funnel or counts renamed IDs as lost users.
  */

@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * The retention curve of spec 8.9 (reading 26) and the drawer's silent hit IDs. Each compared hit ID starts at its hit
+ * The retention curve and the drawer's silent hit IDs. Each compared hit ID starts at its hit
  * day, never its join date; it is at risk in step t only when its hit is 7t days or more before {@code D}; a step's
  * event mass is {@code p_stop} on the last series day. Controls come from the same pool rows, until their own hit. An
  * origin at the trial day, a late hit counted as treated, a control kept after its own hit, a curve that rises, or a

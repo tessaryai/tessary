@@ -3,7 +3,7 @@ import { Info } from "lucide-react";
 import type { EndUserBanner, EndUserLimitLine } from "../../api/types";
 import { bannerText, limitText } from "./usersWords";
 
-/** Board P6: one banner per fact above the funnel, in the order the server ranks them. */
+/** One banner per fact above the funnel, in the order the server ranks them. */
 export function UsersBanners({ banners }: { banners: EndUserBanner[] }) {
   if (banners.length === 0) return null;
   return (

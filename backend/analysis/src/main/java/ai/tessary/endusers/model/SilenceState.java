@@ -3,7 +3,7 @@ package ai.tessary.endusers.model;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** The state of a shared silence event (spec 4). */
+/** The state of a shared silence event. */
 public enum SilenceState implements WireCode {
     OPEN("open"),
     PROVEN_BREAK("proven_break"),

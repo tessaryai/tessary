@@ -21,7 +21,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Person-time trials of spec 8.3. A window that is not renewed by each hit, a control whose later hit forces its
+ * Person-time trials. A window that is not renewed by each hit, a control whose later hit forces its
  * outcome to zero and drops it, an outcome read on a day that is not the last, a trial on day {@code D}, or a control
  * that is not weighted by its dose would give a wide-reach finding stops it did not cause.
  */

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The banners above the funnel (board P6) and the limit lines under it. Expected strings are the board texts and the
+ * The banners above the funnel and the limit lines under it. Expected strings are the design texts and the
  * words contract's limit copy. The bugs worth catching: banners re-sorted or merged so the order the server ranked is
  * lost, the held banner without its "not yet known" caution, a banner with raw numbers, and an empty box on a page
  * with no facts to state.

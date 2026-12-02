@@ -17,7 +17,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
- * The second contrast of spec 8.6 (reading 22): all trials of users of the reach after the first evidence against the
+ * The second contrast: all trials of users of the reach after the first evidence against the
  * 28 days before, in cells without week and without "other issue", weight 1. A window that leaks a day, a weighted
  * pool mean, a pool chain that skips a level, a residual sum that merges a cluster with a key index of the same number,
  * or a reading for an always-present finding would let a detector that only marks leavers pass as a cause.

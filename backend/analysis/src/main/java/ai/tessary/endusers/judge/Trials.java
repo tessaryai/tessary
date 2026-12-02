@@ -17,9 +17,9 @@ import java.util.NavigableMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Person-time trials of spec 8.3: each series day of a user of the reach asks "is this active day the last one?", in
+ * Person-time trials: each series day of a user of the reach asks "is this active day the last one?", in
  * the exposed arm when the issue hit the ID in the {@code H} days before, in the unexposed arm when it has not hit it
- * yet. Only trials in [{@code first_ev - 28}, min({@code D - 1}, {@code last_ev + H + 7})] are built (reading 18).
+ * yet. Only trials in [{@code first_ev - 28}, min({@code D - 1}, {@code last_ev + H + 7})] are built.
  */
 public final class Trials {
 

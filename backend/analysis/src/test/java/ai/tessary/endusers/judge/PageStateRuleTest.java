@@ -34,7 +34,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /**
- * The page state decides whether the page may show numbers at all (spec 3.5, level 2 memory). A rule taken out of order
+ * The page state decides whether the page may show numbers at all (with the two-run memory). A rule taken out of order
  * lets a later, milder rule hide a refusal; a refusal that waits a run shows one day of numbers that cannot be trusted;
  * a relaxation on one run makes the page flicker between a refusal and numbers.
  */

@@ -49,14 +49,15 @@ import org.junit.jupiter.api.function.Executable;
 
 /**
  * The pure judge on the three frozen scenarios of the research archive, compared with the output of the reference
- * program. These expected values come from the reference specification (logic.py, spec Appendix C), by the owner's
- * decision of 2026-11-24; all other tests use hand-computed values.
+ * judge it was ported from. These expected values are the reference's own output rather than hand-computed values,
+ * because the scenarios are too large to compute by hand; all other tests use hand-computed values.
  *
- * <p>Each scenario folder under {@code endusers/reference} is copied unedited: the fact rows the reference fold made,
+ * <p>Each scenario folder under {@code endusers/reference} is copied unedited but for the notes of {@code meta.json},
+ * which no longer name the reference's source files: the fact rows the reference fold made,
  * and {@code expected.json}, the reference output on the same traces. The run follows the scenario's
  * {@code meta.json}: every guard off, every hit set complete with the member role as the hit role, no page-state
- * memory, and the route classes of {@code routes.json} as stored. The reference is plain v3; the guards and the memory
- * are tested by hand elsewhere. The tolerance covers the readings that differ from the reference (final-plan 3.3).
+ * memory, and the route classes of {@code routes.json} as stored. The reference has no guards and no memory; the guards and the memory
+ * are tested by hand elsewhere. The tolerance covers the readings that differ from the reference.
  */
 class EndUserJudgeReferenceTest {
 

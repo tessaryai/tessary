@@ -21,7 +21,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * The cells and control pools of spec 8.4. A one-day ID compared with IDs that came back, an age that ignores a start
+ * The cells and control pools. A one-day ID compared with IDs that came back, an age that ignores a start
  * before the data, a pool that widens in the wrong order, or a pool that takes an exposed trial would compare a hit ID
  * with the wrong like IDs.
  */

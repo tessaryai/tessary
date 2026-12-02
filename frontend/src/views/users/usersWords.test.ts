@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
  * Every sentence of the Users view, from the numbers the backend sends. Expected strings are written by hand: the board
- * and brief texts word for word, the spec and logic.py texts in user ID words, and the copy written for this unit. The
+ * and brief texts word for word, the reference texts in user ID words, and the copy written for this unit. The
  * bugs worth catching: a number printed raw (a share as 0.94, 1014 with no comma, a range high first), a day number
  * printed as a count, a number the backend left out printed as "undefined" or a dash, a count that says "users" where
  * it counts user IDs, an em dash, and a curly apostrophe.
@@ -112,7 +112,7 @@ const partial = (over: Partial<EndUserOverview>) =>
     ...over,
   });
 
-/** Every page state notice: board texts first, then the copy written for this unit. */
+/** Every page state notice: design texts first, then the copy written for this unit. */
 const NOTICES: [string, EndUserOverview, { title: string; text: string }][] = [
   [
     "no user ID across all history",
@@ -312,7 +312,7 @@ const NOTICES: [string, EndUserOverview, { title: string; text: string }][] = [
   ],
 ];
 
-/** Every banner shape: board texts first, then logic.py texts, then the copy written for this unit. */
+/** Every banner shape: design texts first, then the reference texts, then the copy written for this unit. */
 const BANNER_TEXTS: [string, EndUserBanner, string][] = [
   [
     "group or key IDs",
@@ -395,7 +395,7 @@ const BANNER_TEXTS: [string, EndUserBanner, string][] = [
   ],
 ];
 
-/** Every limit line: the spec and logic.py texts in user ID words, then the copy written for this unit. */
+/** Every limit line: the reference texts in user ID words, then the copy written for this unit. */
 const LIMITS: [EndUserLimitCode, Record<string, number>, string][] = [
   [
     "group_or_key_ids",
@@ -857,7 +857,7 @@ describe("fixed lines", () => {
   });
 });
 
-describe("W10 the texts of board P6, from the fixture numbers", () => {
+describe("W10 the texts of the banners and page states, from the fixture numbers", () => {
   it.each(NOTICES.slice(0, 7))("page state %s", (_name, o, notice) => {
     expect(pageNotice(o)).toEqual(notice);
   });
@@ -1009,7 +1009,7 @@ describe("issues", () => {
     expect(issueRowLabel(issue)).toBe(label);
   });
 
-  // Spec 3.5: with the group or key banner every issue note, shown or not, ends with the caveat; no other banner adds it.
+  // With the group or key banner every issue note, shown or not, ends with the caveat; no other banner adds it.
   it.each(VERDICTS)("%s: note under the group or key banner", (_name, issue, _word, note) => {
     expect(issueNoteUnder(issue, [BANNERS.sharedSilence, BANNERS.groupOrKeyIds])).toBe(
       `${note} Counted in user IDs; the range does not bound people.`,

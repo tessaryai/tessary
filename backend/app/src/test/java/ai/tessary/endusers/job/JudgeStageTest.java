@@ -214,7 +214,7 @@ record JudgeStageTest(
         assertAll(
                 () -> assertEquals(1 + 1 + 1 + 4, rows),
                 () -> assertEquals(D, snapshot.day()),
-                () -> assertEquals(PageState.TOO_EARLY, snapshot.pageState(), "3 IDs are under the 20 of spec 3.5"),
+                () -> assertEquals(PageState.TOO_EARLY, snapshot.pageState(), "3 IDs are under the 20"),
                 () -> assertEquals(PageStateReason.FEW_IDS, snapshot.reason()),
                 () -> assertEquals(
                         BannerCode.PAGE_REFUSAL, snapshot.banners().getFirst().code()),
@@ -226,7 +226,7 @@ record JudgeStageTest(
                         List.of("cal|service", "dan|service"),
                         s.strings("SELECT id_text || '|' || COALESCE(set_aside_reason, '-') FROM end_user"
                                 + " WHERE project_id = :pid AND id_text IN ('cal', 'dan') ORDER BY id_text"),
-                        "cal is on every day of its life with the same traces (spec 3.1 service); a hit on its alias"
+                        "cal is on every day of its life with the same traces (a service); a hit on its alias"
                                 + " member dan counts as covered only when cal is"),
                 () -> assertEquals(
                         List.of(D + "|" + s.id("c1") + "|page_refused|1|f"),

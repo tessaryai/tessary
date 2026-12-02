@@ -23,7 +23,7 @@ import java.util.zip.CRC32;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The issue's own null of spec 8.5 and reading 21: per week as many false first hits as the week has real first hits,
+ * The issue's own null: per week as many false first hits as the week has real first hits,
  * drawn by weight from the unexposed trials of that week (the days before a real hit included), one per ID. A false hit
  * opens a window of {@code H} days over that ID's unexposed trials, which are taken off their pools and compared with
  * the rest. Weeks run ascending and candidates by key index and day; the reference reads them in file order.

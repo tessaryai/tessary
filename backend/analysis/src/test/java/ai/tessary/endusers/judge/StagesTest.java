@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * The funnel of board P1 from the v3 states (final-plan 3.3, decision Q7): Active holds active IDs with no substate and
+ * The funnel of the Users page from the display states: Active holds active IDs with no substate and
  * new IDs; Silent, not judged holds overdue, held and unattended IDs; Probably stopped holds the other stopped IDs.
  * Set-aside IDs and IDs that cannot be followed are in no stage. A stage that drops held IDs or counts unattended stops
  * as named stops breaks the sum, and a stop range that ignores the ID-loss, held or tracer range prints a range that

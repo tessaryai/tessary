@@ -32,8 +32,8 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Nominal stop odds of spec 5: Kaplan-Meier curves of "the gap is longer than x" per stratum, built from the IDs' own
- * gaps on the clock of spec 4, and each ID's silence read on the curve of its stratum. The past check runs the same
+ * Nominal stop odds: Kaplan-Meier curves of "the gap is longer than x" per stratum, built from the IDs' own
+ * gaps on the clock, and each ID's silence read on the curve of its stratum. The past check runs the same
  * machinery again at each anchor on the series cut before it.
  */
 public final class StopCurves {
@@ -59,7 +59,7 @@ public final class StopCurves {
                 : new TreeSet<>(series.byId().keySet());
     }
 
-    /** The odds at {@code D} on the clock of spec 4, with ID-loss and ID-change silences ending at their censor day. */
+    /** The odds at {@code D} on the clock, with ID-loss and ID-change silences ending at their censor day. */
     public static Nominal now(
             Facts facts,
             Series series,

@@ -51,7 +51,7 @@ function FunnelPicture({ bars, label }: { bars: Bar[]; label: string }) {
   );
 }
 
-/** Board P1: the three stages, each opening its tab of the ID list. A withheld stop count draws no stop bar. */
+/** The three stages, each opening its tab of the ID list. A withheld stop count draws no stop bar. */
 export function FunnelCard({
   stages,
   stopState,

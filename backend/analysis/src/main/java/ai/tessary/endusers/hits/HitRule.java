@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Which refs of a finding count as user IDs hit (spec 8.1) and what the detector reaches (spec 8.2). The hit sweep
+ * Which refs of a finding count as user IDs hit and what the detector reaches. The hit sweep
  * stores every evidence role; the rule picks the hit roles when the rows are read.
  *
  * @param name stored as {@code end_user_hit_summary.hit_rule}

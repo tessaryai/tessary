@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The drawer of board P3 on its own: rows, links and paging. The bugs worth catching: a user ID that does not open its
+ * The silent user IDs drawer on its own: rows, links and paging. The bugs worth catching: a user ID that does not open its
  * traces, or opens them with an unencoded query; a row whose ID text is gone drawn blank or as a dead link; a "more"
  * control that reloads page one or stays after the last page; and the loss colour on a state that is not "stopped".
  */
@@ -92,7 +92,7 @@ describe("SilentIdsRail", () => {
     expect(within(rail()).getByText("silent, not judged").className).not.toContain("text-error");
   });
 
-  // Bug: the cell's own text-fg and the tone fight on one element, and CSS emit order lets text-fg win (board P3).
+  // Bug: the cell's own text-fg and the tone fight on one element, and CSS emit order lets text-fg win.
   it("stateAndDaysTone_sitOnAnInnerSpan_notOnTheCell", async () => {
     api.getEndUserSilentIds.mockResolvedValue(C118_SILENT_IDS);
     open();

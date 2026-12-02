@@ -4,7 +4,7 @@ package ai.tessary.endusers.job;
 import java.util.OptionalInt;
 
 /**
- * How many days of end-user facts a project keeps (plan 3.2). {@link TraceTtlHistoryHorizon} is this build's rule;
+ * How many days of end-user facts a project keeps. {@link TraceTtlHistoryHorizon} is this build's rule;
  * another build replaces it with its own bean. It is not a retention data class: the trace TTL can be fixed for every
  * data class, and the facts must still outlive the traces.
  */

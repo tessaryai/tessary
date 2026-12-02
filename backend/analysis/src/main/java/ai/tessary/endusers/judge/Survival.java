@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** The Kaplan-Meier curve of the reference {@code logic.py} and the nominal stop odds read from it (spec section 5). */
+/** The Kaplan-Meier curve of the reference judge and the nominal stop odds read from it. */
 public final class Survival {
 
     private static final int PLATEAU_MIN_AT_RISK = 5;

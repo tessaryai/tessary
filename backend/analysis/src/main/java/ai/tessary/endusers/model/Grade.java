@@ -4,7 +4,7 @@ package ai.tessary.endusers.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** The grade of a stop (spec 7.2). */
+/** The grade of a stop. */
 public enum Grade implements WireCode {
     STOPPED("stopped"),
     PROBABLY_STOPPED("probably_stopped"),

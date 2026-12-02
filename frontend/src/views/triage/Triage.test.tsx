@@ -213,7 +213,7 @@ describe("the case marks", () => {
 });
 
 describe("the user IDs hit", () => {
-  /** The six open cases of board P0, in the order the cases read ranks them. */
+  /** The six open cases of the Triage design, in the order the cases read ranks them. */
   const BOARD_CASES = HIT_COUNTS.cases.map((h) => kase(h.case_id, { reference: h.case_ref, title: `Case ${h.case_ref}` }));
   const caseRow = (ref: string) => screen.getByText(`Case ${ref}`).closest("button")!.parentElement!;
 

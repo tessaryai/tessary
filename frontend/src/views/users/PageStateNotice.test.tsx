@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The page states of board P6 that replace the funnel and the issue numbers. Expected strings are the board texts,
+ * The page states that replace the funnel and the issue numbers. Expected strings are the design texts,
  * and "Collecting history" is the words contract's own copy (no board shows it). The bugs worth catching: a refused
  * page that shows no reason or the wrong one, a partial page that does not name the user IDs it set aside, and a
  * notice on an ok page.

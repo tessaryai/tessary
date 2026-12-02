@@ -7,7 +7,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * ID loss and ID change of spec 3.4.
+ * ID loss and ID change.
  *
  * @param idLoss null when no slice lost its user IDs
  * @param idChange null when no event was found

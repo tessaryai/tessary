@@ -39,11 +39,11 @@ import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The page state of spec 3.5 with the level 2 memory. The rules run in the order of the spec table and the first that
+ * The page state with the two-run memory. The rules run in a fixed order and the first that
  * applies sets the state; a row with more than one condition takes its reason from the first condition that holds and
  * gives all the row's numbers, except {@code no_user_id}, which gives only the share that fired, the share across all
  * history first. A refusal names its heavy IDs only when heavy IDs are its reason; its {@code hours_per_day} and
- * {@code sessions_per_day} are the medians over the heavy IDs of each ID's median day (spec 3.1), the sessions over
+ * {@code sessions_per_day} are the medians over the heavy IDs of each ID's median day, the sessions over
  * the IDs with a session day only. The W8 switch and the
  * {@code ids_stable_accounts} declaration are not coded: the tracer rows always act.
  */

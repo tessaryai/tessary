@@ -164,7 +164,7 @@ class FoldFactsTest {
                 facts.users());
     }
 
-    /** Spec 3.1 {@code token_link}: reference {@code has_link(u, s)} over every session of the ID. */
+    /** The session token link: the reference's test over every session of the ID. */
     @Test
     void sessionTokenLink_everySessionOfTheDayHoldsAPieceOfTheId() {
         DayFacts facts = fold(List.of(

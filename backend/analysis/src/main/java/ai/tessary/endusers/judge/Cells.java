@@ -17,7 +17,7 @@ import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The cells of spec 8.4 and the control pool of each: unexposed trials of the same cell, widened in a fixed chain while
+ * The cells and the control pool of each: unexposed trials of the same cell, widened in a fixed chain while
  * the pool has fewer than {@link JudgeConstants#CONTROL_FLOOR} trials.
  */
 public final class Cells {

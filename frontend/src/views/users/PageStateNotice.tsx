@@ -4,7 +4,7 @@ import type { EndUserOverview } from "../../api/types";
 import { Card } from "../../ui";
 import { pageNotice } from "./usersWords";
 
-/** Board P6: the page state that replaces the funnel and the issue numbers, or names the IDs left out of them. */
+/** The page state that replaces the funnel and the issue numbers, or names the IDs left out of them. */
 export function PageStateNotice({ overview }: { overview: EndUserOverview }) {
   const titleId = useId();
   const notice = pageNotice(overview);

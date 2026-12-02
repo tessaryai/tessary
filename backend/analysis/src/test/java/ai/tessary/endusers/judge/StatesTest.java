@@ -47,8 +47,8 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * Every ID gets one display state by the first rule of spec 7.2 that applies, with the {@code at_risk} and
- * {@code slowing} rows left out (level 2). A stop cut read on the wrong odds before the first past date, a held rule
+ * Every ID gets one display state by the first rule that applies, with the {@code at_risk} and
+ * {@code slowing} states left out. A stop cut read on the wrong odds before the first past date, a held rule
  * placed after the new rule, or a new rule that forgets its age limit or its exclusions puts an ID in the wrong stage.
  */
 class StatesTest {

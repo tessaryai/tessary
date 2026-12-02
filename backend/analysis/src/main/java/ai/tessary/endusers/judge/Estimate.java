@@ -41,7 +41,7 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The estimate of spec 8.5 for each issue lineage: the residual "stops seen in exposed time minus stops expected in that
+ * The estimate for each issue lineage: the residual "stops seen in exposed time minus stops expected in that
  * time from like IDs not yet hit", per compared hit ID, over {@code n_m}, with the issue's own null. There is no pooled
  * estimate over issues and no count of IDs slowed.
  */

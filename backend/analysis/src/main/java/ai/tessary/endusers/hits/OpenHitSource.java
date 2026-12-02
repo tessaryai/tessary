@@ -13,7 +13,7 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * The hit rule of each open detector (plan 3.2). The rate detectors write every trial as {@code member} and the flagged
+ * The hit rule of each open detector. The rate detectors write every trial as {@code member} and the flagged
  * ones as {@code witness}, so a member is not a hit. Malformed output and the secret-leak facet keep 50 witnesses, so
  * their hits are read from their detection tables with the detector's own filters. A metric shift's hits are the members
  * of its shifted window, the traces it measured after the change.

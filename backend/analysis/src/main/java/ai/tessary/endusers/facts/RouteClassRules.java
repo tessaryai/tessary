@@ -33,7 +33,7 @@ import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The route classes of spec section 1 as pure functions: the statistics of a route, the pair test, class rules 1 to 6,
+ * The route classes as pure functions: the statistics of a route, the pair test, class rules 1 to 6,
  * the stored-class margin, the anchor test and the lenient fallback.
  */
 public final class RouteClassRules {

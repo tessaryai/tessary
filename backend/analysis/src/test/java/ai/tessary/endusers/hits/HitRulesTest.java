@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** The hit rule each detector gets (plan 3.2, hit rule table). */
+/** The hit rule each detector gets (the hit rule table of devdocs/concepts/users-view.md). */
 class HitRulesTest {
 
     private final HitRules rules = new HitRules(List.of(new OpenHitSource()));

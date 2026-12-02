@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The sample values of the Users boards P0 to P6, in the wire shapes of the end-users reads. The snapshot day is
+ * The sample values of the Users designs, in the wire shapes of the end-users reads. The snapshot day is
  * Nov 24, 2026: C-118 opened Sep 22 is 63 days old and C-125 hit since Nov 20 is 4 days old, as on the boards.
  */
 import type {
@@ -44,7 +44,7 @@ export const NO_DIAGNOSTICS: EndUserIssueDiagnostics = {
 /** The similar user IDs still at risk in weeks 1 to 8 of the C-118 chart (P2). */
 const SIMILAR_AT_RISK = [1012, 998, 981, 960, 944, 925, 903, 880];
 
-/** Weekly steps 1 to n: the hit and similar lines, the board's band around the hit line and the at-risk rows. */
+/** Weekly steps 1 to n: the hit and similar lines, the design's band around the hit line and the at-risk rows. */
 function curve(hit: number[], similar: number[], atRisk: number[]): EndUserCurvePoint[] {
   return hit.slice(1).map((h, i) => {
     const week = i + 1;

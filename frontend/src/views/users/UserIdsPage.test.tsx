@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The ID list of board P5. Expected values are the board's: the tabs "Active · 1,014", "Silent, not judged · 47" and
+ * The ID list. Expected values are the design's: the tabs "Active · 1,014", "Silent, not judged · 47" and
  * "Probably stopped · 125", nine named rows with "+ 116 more" under them, and C-118 in the Hit by column. The bugs
  * worth catching: a tab that loses its count or its place in the URL, a Hit by column that names issues the server did
  * not name or does not open them, a row with no ID text drawn blank, a held row worded as a plain state, a "more"

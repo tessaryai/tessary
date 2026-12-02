@@ -16,7 +16,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * The clock weights each day of a held silence by {@code 1 - rho} (spec 4 steps 7 and 8, reading 10 of spec 5). A
+ * The clock weights each day of a held silence by {@code 1 - rho}. A
  * clock that counts the whole hold, or none of it, makes a gap over a proven break look long in the stop curves; a
  * closed interval moves the end of the hold by one day; an anchor that keeps members of an event covering it fits the
  * curves on a hold the live logic did not apply then.

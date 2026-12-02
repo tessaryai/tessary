@@ -50,7 +50,7 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Past check of spec 6.1 and 6.2, readings 10 to 13 of spec 5: the nominal odds rebuilt at up to 12 past week-grid
+ * Past check: the nominal odds rebuilt at up to 12 past week-grid
  * dates, calibrated on what each ID did after its date, and tested out of sample. It also reads the calibrated odds of
  * every ID now, with the ID-loss factor, and the calendar odds of the members of an open shared silence.
  */
@@ -161,9 +161,9 @@ public final class PastCheck {
 
     /**
      * The records of one anchor: the odds rebuilt on the series cut before {@code a} with the final clock and no censor
-     * day, and the return time read on the full series (reading 11). Members of a shared silence that covers {@code a}
-     * are left out (reading 10); an ID censored on or before {@code a} is dropped, one censored later is censored at its
-     * censor day (reading 12).
+     * day, and the return time read on the full series. Members of a shared silence that covers {@code a}
+     * are left out; an ID censored on or before {@code a} is dropped, one censored later is censored at its
+     * censor day.
      */
     static List<AnchorRecord> anchorRecords(
             int ai,
@@ -346,7 +346,7 @@ public final class PastCheck {
     }
 
     /**
-     * Blocks per stratum, and per stratum and {@code beyond} for a group of 100 or more records (reading 11).
+     * Blocks per stratum, and per stratum and {@code beyond} for a group of 100 or more records.
      * Iteration order is stratum, then fitted on both kinds, inside, beyond.
      */
     private static Map<Group, List<PooledBlock>> fitCalibration(List<AnchorRecord> records) {
@@ -403,7 +403,7 @@ public final class PastCheck {
     }
 
     /**
-     * Reliability out of sample (reading 13): the older half of the anchors fits, the newer half tests. Null with fewer
+     * Reliability out of sample: the older half of the anchors fits, the newer half tests. Null with fewer
      * than 4 anchors, or when no test record counts.
      */
     static Reliability reliability(List<AnchorRecord> records, int anchors, int asOfDay, int f) {

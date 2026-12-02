@@ -34,7 +34,7 @@ import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 /**
- * ID groups, return evidence, coverage and the identity shares of spec 3.3 and 3.5. Group members are the IDs that are
+ * ID groups, return evidence, coverage and the identity shares. Group members are the IDs that are
  * neither aggregate nor service; every ID gets a group key. {@code oneDayShareByShape} is read over the same members.
  */
 public final class IdGroups {

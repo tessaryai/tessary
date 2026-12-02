@@ -33,7 +33,7 @@ import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 /**
- * The judge run: the stages in the fixed order of spec 3, and what a refused page leaves of them. A stage that reads a
+ * The judge run: the stages in the fixed order, and what a refused page leaves of them. A stage that reads a
  * later stage's output, or a refused page that still names states or issue numbers, shows numbers the spec says the page
  * must not show.
  */
@@ -71,7 +71,7 @@ class EndUserJudgeTest {
                                 "issues"),
                         stages,
                         "aliases run before day series: the day series of an alias member is its representative's"),
-                () -> assertEquals(PageState.TOO_EARLY, j.page().state(), "3 IDs are under the 20 of spec 3.5"),
+                () -> assertEquals(PageState.TOO_EARLY, j.page().state(), "3 IDs are under the 20"),
                 () -> assertEquals(
                         List.of(UserIdState.UNKNOWN, UserIdState.UNKNOWN, UserIdState.UNKNOWN),
                         j.states().byId().values().stream().map(IdState::state).toList()),

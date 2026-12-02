@@ -21,8 +21,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * Stage 3 of the daily job: learns the route classes of spec section 1 from the live traces of the 28 days that end on
- * the as-of day, and stores them on the route rows (plan 3.2). A route near a cut keeps its stored class. A route with
+ * Stage 3 of the daily job: learns the route classes from the live traces of the 28 days that end on
+ * the as-of day, and stores them on the route rows. A route near a cut keeps its stored class. A route with
  * no trace in the window keeps its stored row, and its class still counts for the anchor test and the lenient fallback.
  * The judge needs a class for every route with day rows in its window, so a route with day rows there, no trace in the
  * 28 days and no stored class is learned from its live traces of the judge window, with the same rules.

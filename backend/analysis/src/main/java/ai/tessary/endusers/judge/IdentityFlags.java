@@ -34,8 +34,8 @@ import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The per-ID flags of spec 3.1. The size tests read routes of class A, A2, M and B; the group hint reads A, A2 and M
- * (reading 2 of spec 5, lenient mode included). Hours and sessions of one day are joined over routes and versions.
+ * The per-ID flags. The size tests read routes of class A, A2, M and B; the group hint reads A, A2 and M
+ * (lenient mode included). Hours and sessions of one day are joined over routes and versions.
  */
 public final class IdentityFlags {
 

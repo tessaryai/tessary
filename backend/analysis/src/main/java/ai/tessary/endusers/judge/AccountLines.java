@@ -19,14 +19,14 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The account lines of the few-accounts words (spec 8.7, reference lines 3800 to 3806): the up to 3 accounts with the
+ * The account lines of the few-accounts words: the up to 3 accounts with the
  * most hit IDs the estimate can follow. An ID with no account cluster is an account of its own. A tie goes to the
  * account whose first hit ID comes first in key order. The since-date is not in the reference: it is the day after
  * which every silent hit ID of the account has been silent.
  */
 public final class AccountLines {
 
-    private static final int LINES = 3; // spec 8.7
+    private static final int LINES = 3;
 
     private AccountLines() {}
 

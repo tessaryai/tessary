@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * The route classes of spec section 1. A wrong class moves every trace of the route into or out of a person's activity,
+ * The route classes. A wrong class moves every trace of the route into or out of a person's activity,
  * so a timer reads as a loyal user, or a person's chat reads as automation and the person is never counted.
  */
 class RouteClassRulesTest {

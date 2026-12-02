@@ -8,7 +8,7 @@ import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Which closed UTC days a fold run replaces (plan 3.2, stage 1). The retention cut falls inside the day {@code today -
+ * Which closed UTC days a fold run replaces. The retention cut falls inside the day {@code today -
  * TTL}, so that day is partly deleted; one more day of margin covers a run that crosses midnight. Days older than the
  * oldest replaceable day keep the rows folded while they were whole. A TTL of 0 keeps traces for good and has no edge.
  */

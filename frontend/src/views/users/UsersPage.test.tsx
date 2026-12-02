@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The Users page of board P1, composed: the header with "Updated daily" and the "How is this counted?" toggle, the
+ * The Users page, composed: the header with "Updated daily" and the "How is this counted?" toggle, the
  * banners, the funnel card with "See user IDs", the limit lines and the issue list, in that order. On a refused page
  * (P6) the state notice takes the funnel's place and the issue list still shows the user IDs hit. The bugs worth
- * catching: parts drawn out of the board's order, a refused page that draws a funnel it has no numbers for or hides
+ * catching: parts drawn out of the design's order, a refused page that draws a funnel it has no numbers for or hides
  * the issue list, and one failed read that blanks the whole page.
  */
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
@@ -44,7 +44,7 @@ const REFUSED_ISSUES: EndUserIssueList = {
 afterEach(cleanup);
 
 describe("UsersPage", () => {
-  // Bug: a part of the page is missing or drawn out of the board's order (banners under the funnel, the limit lines
+  // Bug: a part of the page is missing or drawn out of the design's order (banners under the funnel, the limit lines
   // under the issue list, the how-counted panel away from the header).
   it("usersPage_order", async () => {
     api.getEndUsersOverview.mockResolvedValue(

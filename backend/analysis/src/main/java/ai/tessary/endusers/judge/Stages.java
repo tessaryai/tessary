@@ -23,10 +23,10 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The funnel of board P1 (final-plan 3.3, decision Q7). Active holds active IDs with no substate and new IDs; Silent,
+ * The funnel of the Users page. Active holds active IDs with no substate and new IDs; Silent,
  * not judged holds overdue and held IDs and stops of grade unattended (the person is silent while automation runs);
  * Probably stopped holds the other stopped IDs. The counted IDs are the covered IDs that can be followed, the ones with
- * a stage. The expected stop count and its range are spec 7.2's tile {@code stopped_expected}: the sum of
+ * a stage. The expected stop count and its range are the tile {@code stopped_expected}: the sum of
  * {@code p_stop}, plus or minus 1.64 standard deviations, widened to the ID-loss range, the held range and the tracer
  * range.
  */

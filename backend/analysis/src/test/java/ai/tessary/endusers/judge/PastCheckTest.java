@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The past check calibrates the nominal stop odds on what IDs did after up to 12 past dates, and measures the result on
- * dates it was not fitted on (spec 6.1, 6.2, readings 11 to 13 of spec 5). A calibration with no cap before the first
+ * dates it was not fitted on. A calibration with no cap before the first
  * date names IDs on a curve with no follow-up; one fitted in sample overstates its own reliability; a block value that
  * ignores the still-falling tail, or a calibrated value that falls as the odds rise, names the wrong IDs.
  */

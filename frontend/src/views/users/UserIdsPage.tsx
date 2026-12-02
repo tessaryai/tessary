@@ -44,7 +44,7 @@ import {
 
 const STAGES: EndUserStage[] = ["active", "silent", "stopped"];
 
-/** The stopped list shows only while the stage names a count; the other states withhold it (level 2). */
+/** The stopped list shows only while the stage names a count; the other states withhold it. */
 const NAMED_STATES: ReadonlySet<EndUserOverview["stop_stage_state"]> = new Set([
   "expected_and_named",
   "cannot_be_named_yet",
@@ -171,7 +171,7 @@ function StageView({ overview, stage }: { overview: EndUserOverview; stage: EndU
   );
 }
 
-/** Board P5: the user IDs of one stage, one tab per stage in the URL. */
+/** The user IDs of one stage, one tab per stage in the URL. */
 export function UserIdsPage() {
   const api = useProjectApi();
   const [params] = useSearchParams();

@@ -6,7 +6,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The estimate of spec 8.3 to 8.5 with the issue's own null, by lineage key. An issue with no comparable hit ID has no
+ * The estimate with the issue's own null, by lineage key. An issue with no comparable hit ID has no
  * entry.
  *
  * @param h {@code H}, the exposure window in days

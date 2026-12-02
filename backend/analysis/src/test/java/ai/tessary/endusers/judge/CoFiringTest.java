@@ -16,7 +16,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * Findings that fire together (level 2 guard): two shown issues whose hits share 50% or more of the smaller issue's hit
+ * Findings that fire together (a guard): two shown issues whose hits share 50% or more of the smaller issue's hit
  * traces form one group. A trace is read as a ref on one user ID, day and route, so the traces two issues share on such
  * a cell are at most the smaller of their two ref counts. A cut that is not of the smaller set, a group across a hidden
  * issue, or a group with the key off would merge or split issues the data can or cannot tell apart.

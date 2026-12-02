@@ -38,14 +38,14 @@ import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The display states of spec 7.2 and the step of the judge that turns them into the funnel and the page notes. The
- * state order is v3's without the {@code at_risk} and {@code slowing} rows (level 2): stopped, then held, then new, then
+ * The display states and the step of the judge that turns them into the funnel and the page notes. The
+ * state order has no {@code at_risk} or {@code slowing} state: stopped, then held, then new, then
  * active with the substate overdue or none. An ID that vanished in an ID change is active for 28 days and unknown after
  * that, and is in no stage. A refused page gives every ID the state unknown, and no stages and no stop stage.
  */
 public final class States {
 
-    private static final double NO_ANCHOR_STOP_CUT = 0.8; // spec 7.2
+    private static final double NO_ANCHOR_STOP_CUT = 0.8;
     private static final int CANNOT_FOLLOW_HELD_DAYS = 28; // [ref]
 
     private States() {}

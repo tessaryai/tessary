@@ -6,7 +6,7 @@ import { countedLine, HOW_COUNTED_HIDE, HOW_COUNTED_SHOW, ISSUES_OVERLAP, trustL
 /** One panel per page, so the toggle in the header and the panel under it share a fixed id. */
 const PANEL_ID = "users-how-counted";
 
-/** Board P1: the header control that opens and closes the panel. */
+/** The header control that opens and closes the panel. */
 export function HowCountedToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   return (
     <button
@@ -21,7 +21,7 @@ export function HowCountedToggle({ open, onToggle }: { open: boolean; onToggle: 
   );
 }
 
-/** Board P1: how the stages are judged and counted; a count the page does not have is left out. */
+/** How the stages are judged and counted; a count the page does not have is left out. */
 export function HowCounted({ overview: o }: { overview: EndUserOverview }) {
   return (
     <Card

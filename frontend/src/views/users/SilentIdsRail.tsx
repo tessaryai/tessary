@@ -19,7 +19,7 @@ import {
 
 type WeekGroup = { low: number; high: number; rows: EndUserSilentId[] };
 
-/** Board P3 puts weeks 6 and 7 in one group and 5 and 8 in groups of their own: groups span two weeks, 2k and 2k+1. */
+/** The silent user IDs drawer puts weeks 6 and 7 in one group and 5 and 8 in groups of their own: groups span two weeks, 2k and 2k+1. */
 const span = (weeks: number) => Math.floor(weeks / 2);
 
 /** The server sends the rows oldest hit first, so one span's rows are adjacent. */
@@ -118,7 +118,7 @@ function SilentIds({ caseRef }: { caseRef: string }) {
   );
 }
 
-/** Board P3: the hit user IDs of a claimed issue that are silent now, grouped by the weeks since their hit. */
+/** The hit user IDs of a claimed issue that are silent now, grouped by the weeks since their hit. */
 export function SilentIdsRail({
   caseRef,
   verdict,

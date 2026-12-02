@@ -16,7 +16,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * The per-ID flags of spec 3.1 decide which IDs are set aside and whether the page refuses. A size test that reads a
+ * The per-ID flags decide which IDs are set aside and whether the page refuses. A size test that reads a
  * timer route, counts hours per route instead of per day, or a service test that ignores its presence or variation cut
  * sets aside real users or keeps keys and machines in the counts.
  */

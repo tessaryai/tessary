@@ -4,7 +4,7 @@ package ai.tessary.endusers.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** A limit line under the funnel (spec 9 and level 2). Which lines are never cut is the judge's rule, not the code's. */
+/** A limit line under the funnel. Which lines are never cut is the judge's rule, not the code's. */
 public enum LimitCode implements WireCode {
     GROUP_OR_KEY_IDS("group_or_key_ids"),
     TRACER_CANNOT_TEST("tracer_cannot_test"),

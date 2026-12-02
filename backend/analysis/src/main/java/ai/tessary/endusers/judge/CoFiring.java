@@ -15,7 +15,7 @@ import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Findings that fire together (level 2 guard {@code findings-fire-together}): two shown issues whose hits share 50% or
+ * Findings that fire together (guard {@code findings-fire-together}): two shown issues whose hits share 50% or
  * more of the smaller issue's hit traces are one group, and a group joins every issue linked to it. The facts keep refs
  * per user ID, day and route, not per trace, so the traces two issues share on such a cell are read as the smaller of
  * their two ref counts. Refs with no user ID are in no hit set. Both issues keep their own numbers; the data cannot split

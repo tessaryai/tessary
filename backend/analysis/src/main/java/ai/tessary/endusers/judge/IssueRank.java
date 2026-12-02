@@ -12,10 +12,10 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The rank of spec 8.7, in the tiers of the reference: evidence of loss by its lower limit; then few accounts and
+ * The rank, in the tiers of the reference: evidence of loss by its lower limit; then few accounts and
  * reaches nearly all by users lost; then not enough evidence and no measurable loss by users lost; then always present,
  * moved, not added and the hidden verdicts that reached the estimate, by users lost; then the issues the estimate never
- * reached (the page refusal, the level 2 guards, no comparable hit ID). Ties take the lineage key order. Findings that fire together sit side by side at the place of their first member, and
+ * reached (the page refusal, the guards, no comparable hit ID). Ties take the lineage key order. Findings that fire together sit side by side at the place of their first member, and
  * inside the group they are ordered by users lost, never by the lower limit alone.
  */
 public final class IssueRank {

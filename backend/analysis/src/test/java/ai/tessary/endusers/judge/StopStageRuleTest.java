@@ -32,8 +32,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * What the Probably stopped stage may show, by the first rule of the level 2 withholding rule that applies, with the
- * "stops cannot be named yet" notice of spec 7.2. A rule out of order, a null past check read as a pass, a guard key that
+ * What the Probably stopped stage may show, by the first rule of the withholding rule that applies, with the
+ * "stops cannot be named yet" notice. A rule out of order, a null past check read as a pass, a guard key that
  * switches more than its own rule, or a notice cut that is not {@code 1.5 * named + 20} shows a stop count the app's own
  * past cannot stand behind.
  */

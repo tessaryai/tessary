@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Shared silence finds weeks in which many regular IDs go silent together and holds their silence as a possible break
- * (spec 4, reading 9 of spec 5). A panel frozen at the first event week, or one that keeps IDs of an ID loss or ID
+ *. A panel frozen at the first event week, or one that keeps IDs of an ID loss or ID
  * change, keeps an event open on its own losses; a hold that never ends hides real stops; a missing return wave or
  * traffic test holds a schedule that stopped as if people paused.
  */

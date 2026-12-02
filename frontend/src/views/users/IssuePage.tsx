@@ -26,7 +26,7 @@ import {
   verdictWord,
 } from "./usersWords";
 
-/** Spec level 2: only these verdicts list their hit user IDs; any other list would print a comparison with no claim. */
+/** Only these verdicts list their hit user IDs; any other list would print a comparison with no claim. */
 const CLAIMS: ReadonlySet<EndUserVerdict> = new Set(["evidence_of_loss", "few_accounts"]);
 
 /** The drawer button and the "Open case" link look like a secondary button. */
@@ -129,7 +129,7 @@ function Issue({ data, banners }: { data: EndUserIssue; banners: EndUserBanner[]
   );
 }
 
-/** Board P2: one issue's loss, its curve, and the drawer of board P3 at `?silent=1`. The overview's banners decide the note's caveat. */
+/** One issue's loss, its curve, and the silent user IDs drawer at `?silent=1`. The overview's banners decide the note's caveat. */
 export function IssuePage() {
   const api = useProjectApi();
   const { caseId } = useParams<{ caseId: string }>();

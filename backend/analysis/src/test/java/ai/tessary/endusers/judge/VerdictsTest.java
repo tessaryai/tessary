@@ -41,14 +41,14 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * The verdict of spec 8.7 with the level 2 guards, first rule that applies. A rule out of order, a guard key that
+ * The verdict with the guards, first rule that applies. A rule out of order, a guard key that
  * switches more than its own rule, a claim that skips the null, the least size, the second contrast or the tracer, a
  * lower limit kept where no claim is made, or numbers on a verdict that shows none would print a loss the data does not
  * hold.
  */
 class VerdictsTest {
 
-    /** Spec 8.5 sample E5: compared 96 of 96, about 23 lost (11 to 35), with the null well under the rate. */
+    /** A worked sample: compared 96 of 96, about 23 lost (11 to 35), with the null well under the rate. */
     private static LineageEstimate e5() {
         return estimate(0.24, 0.30, 0.05, 0.03, 96, 96, 50, 41, 50, 1000, null);
     }

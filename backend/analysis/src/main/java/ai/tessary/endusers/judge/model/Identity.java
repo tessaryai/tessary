@@ -6,7 +6,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flags, aliases and ID groups of spec 3.1 to 3.3. {@code pd} shares are shares of all ID-days (days with a trace on an
+ * Flags, aliases and ID groups. {@code pd} shares are shares of all ID-days (days with a trace on an
  * A, A2, M or B route).
  *
  * @param byId per key index left after aliasing

@@ -22,8 +22,8 @@ import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What the Probably stopped stage may show: the level 2 withholding rule, first rule that applies, with the notice
- * "stops cannot be named yet" of spec 7.2 as the full state's variant.
+ * What the Probably stopped stage may show: the withholding rule, first rule that applies, with the notice
+ * "stops cannot be named yet" as the full state's variant.
  *
  * <ol>
  *   <li>{@code history_too_short}: facts are kept for under 120 days (guard {@code history-too-short}). Numbers

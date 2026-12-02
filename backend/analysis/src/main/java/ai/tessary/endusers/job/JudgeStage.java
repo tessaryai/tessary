@@ -49,7 +49,7 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Stage 4 of the daily job (plan 3.2): judges the facts of the {@code judge-window-days} days that end on the job's
+ * Stage 4 of the daily job: judges the facts of the {@code judge-window-days} days that end on the job's
  * day and writes the snapshot. Above the size budget the snapshot is {@code not_computed}; a window with no user-ID day
  * gets its page state from the null-day rows alone. Everything is computed before the one transaction that writes the
  * snapshot, replaces the last run's rows and remembers the page state, so a run that fails leaves the last snapshot

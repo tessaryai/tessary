@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * One row of the issue list, board P1. Expected values are the board's. The bugs worth catching: a loss drawn in grey
+ * One row of the issue list. Expected values are the design's. The bugs worth catching: a loss drawn in grey
  * or a "no clear loss" drawn in red, a row with no curve that shows an empty chart in place of its reason, and a row
  * that opens the wrong page.
  */

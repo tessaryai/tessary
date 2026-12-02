@@ -4,7 +4,7 @@ package ai.tessary.endusers.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** Why a user ID is not covered (spec 3.3), first reason that applies. */
+/** Why a user ID is not covered, first reason that applies. */
 public enum SetAsideReason implements WireCode {
     AGGREGATE("aggregate"),
     SERVICE("service"),

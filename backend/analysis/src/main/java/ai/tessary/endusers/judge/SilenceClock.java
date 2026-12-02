@@ -9,9 +9,9 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * The clock of spec 4 steps 7 and 8, reading 10 of spec 5. A day inside a hold interval of an ID counts
+ * The silence clock. A day inside a hold interval of an ID counts
  * {@code 1 - rho}; every other day counts 1, so with no event the clock is the calendar. Intervals of different events
- * that overlap in part each take their share (reading 9).
+ * that overlap in part each take their share.
  */
 public final class SilenceClock {
 

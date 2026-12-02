@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The geometry of an issue's retention chart (spec 8.9). The wire sends weeks 1 to n (at most 8); week 0 is the hit
+ * The geometry of an issue's retention chart. The wire sends weeks 1 to n (at most 8); week 0 is the hit
  * day, where both lines start at 100%. The share of week w drops at the end of week w, so a line moves across week w at
  * the share of the week before, drops at x(w) and ends there at the last week with data.
  */

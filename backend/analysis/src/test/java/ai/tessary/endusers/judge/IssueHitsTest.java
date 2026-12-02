@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * Hits and reach of spec 8.1 and 8.2. Keeping only the first evidence day, dropping refs with no user ID from the
+ * Hits and reach. Keeping only the first evidence day, dropping refs with no user ID from the
  * evidence span and the reach, reading an alias member apart from its representative, or a dose that counts routes off
  * the reach would expose and weigh the wrong trials.
  */

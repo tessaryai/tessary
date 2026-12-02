@@ -15,12 +15,12 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * States, stages and page notes of spec 7.2 and 9 and the level 2 withholding rule. Numbers are by snake_case name,
+ * States, stages and page notes and the withholding rule. Numbers are by snake_case name,
  * for the frontend to word.
  *
  * @param stages null on a refused page
  * @param stopStage null on a refused page
- * @param seasonLevel {@code mu} of spec 7.1; 1 when no banner
+ * @param seasonLevel {@code mu}; 1 when no banner
  */
 public record StateResult(
         Map<Integer, IdState> byId,

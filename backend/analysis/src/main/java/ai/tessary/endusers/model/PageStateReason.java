@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
- * Why the page has its state (spec 3.5). The frontend words each code with the reason numbers of the snapshot.
+ * Why the page has its state. The frontend words each code with the reason numbers of the snapshot.
  * {@code low_id_share} reads the share across all history, {@code low_id_share_28} the share of the last 28 days.
  */
 public enum PageStateReason implements WireCode {

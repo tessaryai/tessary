@@ -24,7 +24,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Stage 1 of the daily job: folds closed UTC days of settled traces into fact rows (plan 3.2). A run folds the last 7
+ * Stage 1 of the daily job: folds closed UTC days of settled traces into fact rows. A run folds the last 7
  * closed days, every day after the last fold, and each older live day that holds a trace created or rolled up since the
  * last run; the first run backfills from the first live trace day. Each day is replaced whole in one transaction. Days
  * that aged out of the trace TTL before any run folded them are marked as gaps.

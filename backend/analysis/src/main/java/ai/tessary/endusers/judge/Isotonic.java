@@ -4,7 +4,7 @@ package ai.tessary.endusers.judge;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Pool adjacent violators and its linear read, as the calibration of spec section 6.1 uses them. */
+/** Pool adjacent violators and its linear read, as the calibration uses them. */
 public final class Isotonic {
 
     private Isotonic() {}

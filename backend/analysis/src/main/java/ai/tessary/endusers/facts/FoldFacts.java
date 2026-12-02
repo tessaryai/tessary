@@ -18,8 +18,8 @@ import java.util.zip.CRC32;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Folds the settled traces of one closed UTC day into its fact rows (plan 3.1), with the fact contract of the reference
- * {@code fold.py}: whole epoch seconds, trimmed IDs, no row for a trace with no user ID outside the null-day counts.
+ * Folds the settled traces of one closed UTC day into its fact rows, with the fact contract of the reference
+ * fold: whole epoch seconds, trimmed IDs, no row for a trace with no user ID outside the null-day counts.
  */
 public final class FoldFacts {
 

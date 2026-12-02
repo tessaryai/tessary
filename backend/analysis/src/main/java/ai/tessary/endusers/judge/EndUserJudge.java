@@ -51,7 +51,7 @@ import java.util.function.ToLongFunction;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One judge run over the facts of the judge window, in the fixed order of spec 3: routes, aliases, day series, flags, ID
+ * One judge run over the facts of the judge window, in the fixed order: routes, aliases, day series, flags, ID
  * groups, ID channel, tracer, page state, issue hits, shared silence, stop odds, past check, states, issues. No stage
  * reads a later one. Aliases run before the day series, as in the reference: an alias member's days are its
  * representative's. A refused page skips the estimate, as the reference does, so every issue is {@code page_refused}.
@@ -146,7 +146,7 @@ public final class EndUserJudge {
     }
 
     /**
-     * The page state of a window with no user-ID day row: the first rules of spec 3.5 over the null-day rows alone.
+     * The page state of a window with no user-ID day row: the first rules over the null-day rows alone.
      * Those rows still count the traces of an ID that was erased, so either share can fire; when neither does, the
      * page is too early. Each is a refusal, so the memory of earlier runs cannot loosen it.
      *
@@ -199,7 +199,7 @@ public final class EndUserJudge {
     private record Issues(IssueEstimate estimate, Map<String, Verdicts.Decision> decisions, IssueResult result) {}
 
     /**
-     * Spec 8.5 to 8.9 for every issue. The second contrast and the curve read the trials of the estimate the verdict
+     * The estimate, verdict, rank, group and curve of every issue. The second contrast and the curve read the trials of the estimate the verdict
      * uses, rebuilt here as {@link Estimate} builds them: with few accounts, the rerun without the account cell.
      */
     private static final class IssueRun {

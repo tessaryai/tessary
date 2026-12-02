@@ -34,8 +34,8 @@ import java.util.function.IntUnaryOperator;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The season level {@code mu} of spec 7.1 steps 1 to 6 (reference lines 3180 to 3239, reading 15 of spec 5), for the
- * banner of board P6; the slowing mixture of steps 7 and 8 is not ported. A tested ID is covered, can be followed, has
+ * The season level {@code mu}, for the
+ * season banner; the slowing mixture is not ported. A tested ID is covered, can be followed, has
  * six or more series days before the week-grid day {@code G}, is 35 or more days old, has {@code p_stop} under 0.3, and
  * still comes in the recent window. Its recent use {@code r} is read against {@code E} from its own baseline rate, in
  * hour slots when it comes 4.2 or more days a week. Free IDs are tested IDs with no first hit of an issue that is not
@@ -49,14 +49,14 @@ public final class SeasonLevel {
     private static final int BASELINE_START_DAYS = 7; // [S][P]
     private static final int MIN_BASELINE_DAYS = 21; // [S][P]
     private static final double TARGET_UNITS = 6.0; // [S][P]
-    private static final int SINCE_WEEKS = 3; // reading 27 of spec 5
+    private static final int SINCE_WEEKS = 3;
     private static final int HOURS = 24;
 
     private SeasonLevel() {}
 
     /**
      * @param median the median of {@code r / E} over free IDs; null with fewer than 30
-     * @param sinceDay about when the level fell: three weeks before {@code G} (reading 27 of spec 5)
+     * @param sinceDay about when the level fell: three weeks before {@code G}
      */
     public record Season(double mu, @Nullable Double median, int freeIds, int sinceDay) {
 

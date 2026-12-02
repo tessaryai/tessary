@@ -2,7 +2,7 @@
 /*
  * The retention chart as a reader meets it in its three places: the issue row (P1), the case block (P4) and the issue
  * page (P2). Path geometry is proven in retentionRules.test.ts, so these tests read the chart's name, its text, the
- * at-risk table and which shapes are drawn. Expected strings are the board texts.
+ * at-risk table and which shapes are drawn. Expected strings are the design texts.
  */
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";

@@ -8,7 +8,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The page state of spec 3.5 after the two-run memory: a refusal applies at once, and a looser state applies only after
+ * The page state after the two-run memory: a refusal applies at once, and a looser state applies only after
  * two runs in a row gave it.
  *
  * @param state the state the page shows

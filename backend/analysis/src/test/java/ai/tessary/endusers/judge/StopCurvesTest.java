@@ -19,7 +19,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /**
- * The nominal stop odds read an ID's silence on the gap curve of IDs like it (spec 5). An ID judged on the wrong
+ * The nominal stop odds read an ID's silence on the gap curve of IDs like it. An ID judged on the wrong
  * stratum, an automation curve used before it has enough gaps and IDs, or a typical gap that ignores the app's own
  * rhythm moves the stop odds of every silent ID.
  */

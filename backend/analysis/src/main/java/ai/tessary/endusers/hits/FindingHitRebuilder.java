@@ -118,7 +118,7 @@ public class FindingHitRebuilder {
     }
 
     /**
-     * A ref to a session only resolves as spec 8.1 says: to the user ID of the session's traces and the day of its last
+     * A ref to a session only resolves to the user ID of the session's traces and the day of its last
      * trace. It is stored on {@link EndUserHitRepository#SESSION_ONLY_ROUTE}, with the session's traces per route
      * (reference {@code sess_routes}) for the reach, kept per session because each session spreads its refs over its
      * own mix.

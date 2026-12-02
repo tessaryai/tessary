@@ -48,7 +48,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * The estimate of spec 8.5. A late hit in the estimate, a cannot-follow ID in it, an ID-change week compared, an
+ * The estimate. A late hit in the estimate, a cannot-follow ID in it, an ID-change week compared, an
  * interval with no floor, a {@code z} that ignores few IDs or few accounts, an account that collides with a key index,
  * or a residual that is not "stops seen minus stops expected" would print a loss the data does not hold.
  */

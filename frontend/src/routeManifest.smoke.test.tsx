@@ -845,7 +845,7 @@ const DETAIL_FIXTURES: {
     heading: /RCA \(root-cause analysis\): extract\.order/,
   },
   {
-    name: "the funnel and the issue list of board P1",
+    name: "the funnel and the issue list of the Users page",
     path: "users",
     overrides: { getEndUsersOverview: resolved(overview()), getEndUserIssues: resolved(ISSUE_LIST) },
     heading: /^Users$/,

@@ -8,7 +8,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Stop probability and past check of spec 5, 6.1 and 6.2.
+ * Stop probability and past check.
  *
  * @param mApp the app's median gap on the clock; null with no gaps
  * @param mAppCalendar the median of each ID's mean calendar gap over IDs with four or more series days, read by

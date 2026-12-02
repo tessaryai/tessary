@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * The season level {@code mu} of spec 7.1 steps 1 to 6: each tested ID's recent use {@code r} against {@code E} from its
+ * The season level {@code mu}: each tested ID's recent use {@code r} against {@code E} from its
  * own earlier rate, and the median of {@code r / E} over IDs no fresh issue touched. A baseline that runs into the
  * recent window, a unit that ignores hour slots for daily IDs, held days left in the window lengths, or freshly hit IDs
  * in the median would print a season that is not there.

@@ -7,7 +7,7 @@ import { hitChip, hitChipTooltip, lossLabel } from "./usersWords";
 export const hasHitChip = (count: EndUserHitCount | undefined): count is EndUserHitCount & { user_ids_hit: number } =>
   count != null && count.count_kind !== "not_applicable" && count.user_ids_hit != null;
 
-/** Board P0: the user IDs a case hit, and its loss only when the Users page finds evidence of loss. */
+/** The user IDs a case hit, and its loss only when the Users page finds evidence of loss. */
 export function UserIdsHitChip({ count, basePath }: { count: EndUserHitCount | undefined; basePath: string }) {
   if (!hasHitChip(count)) return null;
   const loss = count.lost != null;

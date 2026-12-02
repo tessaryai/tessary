@@ -7,7 +7,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Shared silence of spec 4.
+ * Shared silence.
  *
  * @param clock per key index, the spans in which its silence is weighted down
  */

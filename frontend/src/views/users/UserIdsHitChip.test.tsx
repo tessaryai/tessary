@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The chip on a Triage case row, board P0. The bugs worth catching: a count printed without its unit, a loss mark on a
+ * The chip on a Triage case row. The bugs worth catching: a count printed without its unit, a loss mark on a
  * case with no evidence of loss, a chip that prints "null" or "0" for a case that shifts a measure for all traffic, a
  * tooltip that does not say the page has no numbers, and a chip that opens the wrong page.
  */

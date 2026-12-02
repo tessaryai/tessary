@@ -4,7 +4,7 @@ package ai.tessary.endusers.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** A page banner, one per fact (spec 9 and the level 2 outage guard). Declaration order is display order. */
+/** A page banner, one per fact (the outage banner has its own guard). Declaration order is display order. */
 public enum BannerCode implements WireCode {
     PAGE_REFUSAL("page_refusal"),
     GROUP_OR_KEY_IDS("group_or_key_ids"),

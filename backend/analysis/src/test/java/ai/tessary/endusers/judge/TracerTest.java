@@ -29,7 +29,7 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 
 /**
- * The tracer test finds IDs that are replaced over time (spec 3.6). A key that many IDs share, or a chance repeat, read
+ * The tracer test finds IDs that are replaced over time. A key that many IDs share, or a chance repeat, read
  * as a job makes a stable app look renamed and refuses its page; a job that went on under a new ID and was missed lets a
  * renamed app count every rename as a lost user.
  */

@@ -23,7 +23,7 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The day series of spec 2: paced, automation and set-up days of each ID, its basis, and whether it was present before
+ * The day series: paced, automation and set-up days of each ID, its basis, and whether it was present before
  * the data started. An alias member's rows are read under its representative. The IDs are those with a day row.
  */
 public final class DaySeries {

@@ -32,7 +32,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The verdict of spec 8.7 for one issue, first rule that applies, with the level 2 guards "hits not complete", "history
+ * The verdict for one issue, first rule that applies, with the guards "hits not complete", "history
  * too short" and "cannot tell yet" after "page refused". There is no "symptom, not cause": the product has no
  * declaration input. A verdict that makes no claim shows a lower limit of 0; a verdict that is not shown has no numbers,
  * except the upper limit that the words of "cannot measure yet" give.
@@ -42,7 +42,7 @@ public final class Verdicts {
     private Verdicts() {}
 
     /**
-     * @param groupBanner group-hint and aggregate IDs hold 5% or more of the ID-days (spec 3.5)
+     * @param groupBanner group-hint and aggregate IDs hold 5% or more of the ID-days
      * @param horizonDays how long facts are kept; null when there is no limit
      * @param idHistoryDays {@code span}: days from the first trace with a user ID to {@code D}
      * @param f the return cycle {@code F}

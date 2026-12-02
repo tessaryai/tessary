@@ -6,7 +6,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The tracer test of spec 3.6.
+ * The tracer test.
  *
  * @param ended IDs that ended while holding a repeating job key, in the window used
  * @param continued of those, IDs whose job went on under a new ID

@@ -36,7 +36,7 @@ function Top({ overview: o, how }: { overview: EndUserOverview; how: boolean }) 
   );
 }
 
-/** Board P1: where the user IDs are, and the issues ranked by users lost. Each read fails on its own. */
+/** Where the user IDs are, and the issues ranked by users lost. Each read fails on its own. */
 export function UsersPage() {
   const api = useProjectApi();
   const overview = useQuery(endUserQueries.overview(api));

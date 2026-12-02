@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The Users block on a case page, board P4. Expected values are the board's: "112 user IDs hit since Sep 22. 9 of 1,406
+ * The Users block on a case page. Expected values are the design's: "112 user IDs hit since Sep 22. 9 of 1,406
  * flagged traces had no user ID.", then the verdict "Evidence of loss", "about 23 user IDs lost (11 to 35)", the stops
  * sentence, "See users lost" and the small curve ending at 86% and 57%. The bugs worth catching: a count without its
  * unit or its date, the count not standing out from the rest of the line, a case that shifts a measure for all traffic
@@ -80,7 +80,7 @@ describe("CaseUsersBlock", () => {
     expect(screen.queryByRole("img")).toBeNull();
   });
 
-  // Spec 3.5. Bug: under the group or key banner the loss range reads as a count of people; without it, the caveat
+  // Bug: under the group or key banner the loss range reads as a count of people; without it, the caveat
   // shows on a range that needs none.
   it("groupOrKeyBanner_endsTheNoteWithTheCaveat", async () => {
     api.getEndUsersOverview.mockResolvedValue(overview({ banners: [BANNERS.groupOrKeyIds] }));

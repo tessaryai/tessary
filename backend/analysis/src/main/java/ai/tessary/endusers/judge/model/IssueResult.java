@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/** Verdicts, numbers, rank, groups and curves of spec 8.6 to 8.9, by lineage key. */
+/** Verdicts, numbers, rank, groups and curves, by lineage key. */
 public record IssueResult(Map<String, LineageResult> byLineage) {
 
     /**
@@ -49,7 +49,7 @@ public record IssueResult(Map<String, LineageResult> byLineage) {
             List<AccountLine> accountLines) {}
 
     /**
-     * One account of a few-accounts verdict (spec 8.7): {@code hit} of its {@code ids} IDs were hit and {@code silent}
+     * One account of a few-accounts verdict: {@code hit} of its {@code ids} IDs were hit and {@code silent}
      * of those are silent since {@code silentSinceDay}. No ID or cluster text: the frontend words the number.
      *
      * @param account 1 for the account with the most hit IDs, up to 3

@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * The last stage of the daily job (plan 3.2, stage 5). Keeps the {@code H} days that end on the job's day: older fact
+ * The last stage of the daily job. Keeps the {@code H} days that end on the job's day: older fact
  * rows and IDs not seen in them leave. Then the readable text leaves each ID whose last trace is gone. Retention
  * deletes by start time, so only an ID last seen before the day the TTL cut falls in can have lost all its traces;
  * among those, an ID that still has a trace keeps its text (retention keeps pinned traces). A TTL of 0 deletes no

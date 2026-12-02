@@ -59,7 +59,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Banners, limit lines and trust numbers of spec 9 and the level 2 guards: one banner per fact in a fixed order, limit
+ * Banners, limit lines and trust numbers and their guards: one banner per fact in a fixed order, limit
  * lines only for conditions that hold, at most 4 of them by the count of IDs they concern plus every line that is never
  * cut, and a trust line that says when it checks IDs, not people. A cut that drops a never-cut line, a banner out of
  * order, or a trust line printed while some IDs are replaced hides the one warning a reader needs.
@@ -453,11 +453,11 @@ class PageNotesTest {
                                 few10,
                                 new LimitLine(LimitCode.ONE_DAY_SHARE, Map.of("one_day_share", 0.41), false, 10)),
                         PageNotes.lines(plain.inputs(), plain.counts, plain.stop),
-                        "guard off: the v3 line of an app with one format"),
+                        "guard off: the line of an app with one format"),
                 () -> assertEquals(
                         List.of(few10),
                         PageNotes.lines(twoFormats.inputs(), twoFormats.counts, twoFormats.stop),
-                        "guard off: v3 prints nothing for an app with two formats"));
+                        "guard off: nothing is printed for an app with two formats"));
     }
 
     @Test

@@ -43,7 +43,7 @@ import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Shared silence of spec 4, reading 9 of spec 5: weeks in which many regular IDs of a scope go silent together, the
+ * Shared silence: weeks in which many regular IDs of a scope go silent together, the
  * hold of their silence and the clock intervals it gives. Weeks are {@code day / 7}. Each whole week from the fifth
  * week of history is tested, then the provisional window of the 7 days that end at {@code D} against shifted 7-day
  * blocks. Events are found again on every run; nothing is carried over.

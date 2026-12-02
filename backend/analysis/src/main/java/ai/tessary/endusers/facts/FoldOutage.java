@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.TreeSet;
 
 /**
- * The tracing-outage flag of a folded day (level 2 guard): every route fell under 30% of its median daily trace count
+ * The tracing-outage flag of a folded day (a guard): every route fell under 30% of its median daily trace count
  * over the 28 days before. A route with no median and no traffic today is ignored; a route with no median that carries
  * traffic today is not down, so it keeps the day from being an outage. With no route that has a median there is no
  * flag.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The "How is this counted?" disclosure of board P1: a toggle in the page header and a panel under it. Expected
- * strings are the board texts, with the set-aside line as the words contract words it. The bugs worth catching: a
+ * The "How is this counted?" disclosure of the Users page: a toggle in the page header and a panel under it. Expected
+ * strings are the design texts, with the set-aside line as the words contract words it. The bugs worth catching: a
  * toggle that does not open or close the panel or keeps its label, a trust line without the "IDs, not people"
  * caveat, and a refused page that prints a count it does not have.
  */

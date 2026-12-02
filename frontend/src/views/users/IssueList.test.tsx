@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The issue table of board P1. Expected values are the board's: six rows from seven cases, because C-119 and C-126 fire
+ * The issue table of the Users page. Expected values are the design's: six rows from seven cases, because C-119 and C-126 fire
  * together and show as one. The bugs worth catching: a list that re-sorts what the server ranked, a group shown as two
  * rows or with one reference, and an empty list that shows a bare table.
  */

@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The retention curve "hit against not hit" of spec 8.9 (reading 26), and the hit IDs the drawer lists. The treated are
+ * The retention curve "hit against not hit", and the hit IDs the drawer lists. The treated are
  * the compared hit IDs, each from its hit day, in the pool of its first matched exposed trial; the controls are the rows
  * of those pools, up to about 150 per pool, weighted to the treated mix, each at risk until its own hit. An ID's event is
  * its last series day with mass {@code p_stop}. A step where no mass is at risk keeps the level of the step before, so

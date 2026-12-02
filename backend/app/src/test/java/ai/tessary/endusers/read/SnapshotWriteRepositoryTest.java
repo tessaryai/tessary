@@ -222,7 +222,7 @@ record SnapshotWriteRepositoryTest(
                                 12,
                                 ReadSeeds.md5(BEN))),
                         ids.page(seed.pid(), Stage.SILENT, null, 10),
-                        "an issue that claims a loss names every user ID it hit, late hits too (spec 9 issue_ids)"),
+                        "an issue that claims a loss names every user ID it hit, late hits too "),
                 () -> assertEquals(
                         List.of(
                                 ReadSeeds.md5(ANA) + "|0.65|",

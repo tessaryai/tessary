@@ -23,7 +23,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * The issue's own null of spec 8.5. A seed that is not {@code crc32("<issue>|<draw>")}, a draw count that ignores the
+ * The issue's own null. A seed that is not {@code crc32("<issue>|<draw>")}, a draw count that ignores the
  * size of the estimate, two false hits for one ID, or a false arm that takes real exposed trials would give a null that
  * does not match the reference, and an issue whose loss is only its detector's habit would pass.
  */

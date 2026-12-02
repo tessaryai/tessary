@@ -9,7 +9,7 @@ export const ISSUE_GRID =
   "grid grid-cols-[minmax(0,1fr)_5.5rem_minmax(0,35rem)_0.875rem] items-center gap-5 px-4.5 py-2.5";
 
 /**
- * Board P1: one issue, or one group of findings that fire together. `rows` are the group's cases in server order; they
+ * One issue, or one group of findings that fire together. `rows` are the group's cases in server order; they
  * share one set of numbers, and the first one names the issue page.
  */
 export function IssueRow({ rows }: { rows: EndUserIssueRow[] }) {

@@ -87,7 +87,7 @@ record FoldServiceTest(
                 () -> assertEquals(List.of("1|0"), nullDays(p, old)));
     }
 
-    /** Spec 3.1 {@code token_link} reads every session of the ID, so a fold can only clear the stored flag. */
+    /** The session token link reads every session of the ID, so a fold can only clear the stored flag. */
     @Test
     void sessionTokenLink_isAndedOverEveryFold() {
         Project p = TenantFixture.bootstrap(tenants, "fold-token-link").project();

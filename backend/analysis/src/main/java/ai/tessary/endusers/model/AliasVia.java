@@ -4,7 +4,7 @@ package ai.tessary.endusers.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** What links two user IDs of one person (spec 3.2). The codes equal the {@code end_user_alias_edge.via} check constraint. */
+/** What links two user IDs of one person. The codes equal the {@code end_user_alias_edge.via} check constraint. */
 public enum AliasVia implements WireCode {
     SESSION("session"),
     THREAD("thread");

@@ -30,7 +30,7 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The tracer test of spec 3.6, reading 6 of spec 5. A job key is (route, job key of the fact row) on a route of class
+ * The tracer test. A job key is (route, job key of the fact row) on a route of class
  * S; the row's job key already holds the input hash and the 15-minute slot. Owners are alias representatives. An ID's
  * first trace is its first seen day; its last trace is its last fact row day.
  */

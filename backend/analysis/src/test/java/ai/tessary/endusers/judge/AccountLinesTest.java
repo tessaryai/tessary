@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * The account lines of a few-accounts verdict (spec 8.7): "K of the M IDs of an account were hit and J of them are
+ * The account lines of a few-accounts verdict: "K of the M IDs of an account were hit and J of them are
  * silent since a date", for the up to 3 accounts with the most hit IDs. A line that counts a hit ID the estimate cannot
  * follow, counts an account's IDs over hit IDs only, or calls an ID silent under the stop cut tells the reader the
  * hits sit in other accounts than they do.

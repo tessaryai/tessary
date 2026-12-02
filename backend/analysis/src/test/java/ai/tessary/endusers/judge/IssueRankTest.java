@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * The rank of spec 8.7: evidence of loss by its lower limit, then few accounts and reaches nearly all by users lost, then
+ * The rank: evidence of loss by its lower limit, then few accounts and reaches nearly all by users lost, then
  * not enough evidence (and no measurable loss) by users lost, then always present and moved, not added. Findings that
  * fire together sit side by side, and neither is put above the other on its lower limit alone. A hidden verdict sorts
  * by the estimate's users lost as the reference does, and an issue the estimate never reached comes last. A tier out of

@@ -16,7 +16,7 @@ function issueUnits(issues: EndUserIssueRow[]): EndUserIssueRow[][] {
   return [...units.values()];
 }
 
-/** Board P1, lower part: the cases in the server's rank order. */
+/** The Users page, lower part: the cases in the server's rank order. */
 export function IssueList({ issues }: { issues: EndUserIssueRow[] }) {
   const headingId = useId();
   const units = issueUnits(issues);

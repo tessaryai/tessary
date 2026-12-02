@@ -24,8 +24,8 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Hits and reach of spec 8.1 and 8.2. Every evidence day of an ID is kept, because each hit renews its exposure. Refs
- * with no user ID still count for the first and last evidence day and for the reach (reading 8). An alias member's
+ * Hits and reach. Every evidence day of an ID is kept, because each hit renews its exposure. Refs
+ * with no user ID still count for the first and last evidence day and for the reach. An alias member's
  * hits and traces are read under its representative.
  */
 public final class IssueHits {

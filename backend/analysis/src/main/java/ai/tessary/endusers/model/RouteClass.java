@@ -4,7 +4,7 @@ package ai.tessary.endusers.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** The class of a route (spec 1). The codes equal the {@code end_user_route.route_class} check constraint. */
+/** The class of a route. The codes equal the {@code end_user_route.route_class} check constraint. */
 public enum RouteClass implements WireCode {
     A("A"),
     A2("A2"),

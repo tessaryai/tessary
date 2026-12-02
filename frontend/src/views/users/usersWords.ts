@@ -22,7 +22,7 @@ import type {
 
 type Numbers = Record<string, number>;
 
-/** Spec 8.7: a verdict needs this many comparable hit user IDs. */
+/** A verdict needs this many comparable hit user IDs. */
 const COMPARABLE_NEEDED = 30;
 
 // ---- Numbers and dates ----
@@ -165,7 +165,7 @@ export type Notice = { title: string; text: string };
 const SEND_USER_ID = "Send the same user.id for one person across sessions.";
 const FILLS_IN = "The page fills in on its own.";
 
-/** Spec 3.5 and level 2: what replaces the funnel and the issue numbers; null on an ok page. */
+/** What replaces the funnel and the issue numbers; null on an ok page. */
 export function pageNotice(o: EndUserOverview): Notice | null {
   const n = o.reason_numbers;
   const reason = o.page_state_reason;
@@ -445,7 +445,7 @@ const VERDICT_WORDS: Record<EndUserVerdict, string> = {
 /** The verdict as a badge, in sentence case. */
 export const verdictWord = (v: EndUserVerdict) => VERDICT_WORDS[v];
 
-/** Spec 8.7 "Shown": the stops of the compared hit user IDs against the expected stops. */
+/** The stops of the compared hit user IDs against the expected stops. */
 const stopsSentence = (i: EndUserIssueNumbers) =>
   `${whole(i.diagnostics.stopped!)} of ${thousands(i.compared!)} compared hit user IDs ${pick(i.diagnostics.stopped!, "has", "have")} probably stopped in the ${days(i.diagnostics.h!)} after a hit. ${whole(i.diagnostics.expected!)} ${pick(i.diagnostics.expected!, "was", "were")} expected from similar user IDs not yet hit.`;
 
@@ -518,7 +518,7 @@ export const lossText = (i: EndUserIssueNumbers) =>
     : noClearLoss(i.high!);
 export const issueHeadline = (i: EndUserIssueNumbers) => sentenceCase(lossText(i));
 
-/** Spec 3.5: the note of every issue on a page with the group or key banner. */
+/** The note of every issue on a page with the group or key banner. */
 const GROUP_CAVEAT = "Counted in user IDs; the range does not bound people.";
 
 /** The issue note under the overview's banners: with the group or key banner it ends with GROUP_CAVEAT. */
@@ -683,6 +683,6 @@ const STATE_WORDS: Record<Ungraded, string> = {
 export const idState = (r: EndUserIdRow) =>
   r.grade ? GRADE_WORDS[r.grade] : r.substate ? SUBSTATE_WORDS[r.substate] : STATE_WORDS[r.state as Ungraded];
 
-/** The Why column (spec 7.2), in the same order as the State column. */
+/** The Why column, in the same order as the State column. */
 export const idWhy = (r: EndUserIdRow) =>
   r.grade ? GRADE_WHY[r.grade](r) : r.substate ? SUBSTATE_WHY[r.substate](r) : STATE_WHY[r.state as Ungraded](r);

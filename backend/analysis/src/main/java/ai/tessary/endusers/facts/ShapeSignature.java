@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The shape key of spec 3.3: the leading letters before the first of {@code _ - : .}, and the length of the ID in code
+ * The shape key: the leading letters before the first of {@code _ - : .}, and the length of the ID in code
  * points, as the reference {@code prefix_of} and {@code len} read them. Stored as {@link #wire()}, so it stays when the
  * ID text is deleted.
  */

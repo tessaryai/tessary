@@ -4,7 +4,7 @@ package ai.tessary.endusers.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** What the Users page can show for a project, by the first rule of spec 3.5 that applies; {@code collecting} is shown before the first snapshot and {@code not_computed} above the size budget. */
+/** What the Users page can show for a project, by the first rule that applies; {@code collecting} is shown before the first snapshot and {@code not_computed} above the size budget. */
 public enum PageState implements WireCode {
     OK("ok"),
     PARTIAL_COVERAGE("partial_coverage"),

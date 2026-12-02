@@ -50,7 +50,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
- * Plan 3.7: a user ID's text and its salted key never reach a log line, and the text is kept in one column only. The
+ * A user ID's text and its salted key never reach a log line, and the text is kept in one column only. The
  * project is seeded with 50 known ID texts and driven through the hourly hit sweep and every stage of the daily job,
  * through an erasure, through a sweep that reads the raw IDs of the kept traces to clear texts, and through a horizon
  * sweep that deletes every fact. Log lines are read from the root logger, so

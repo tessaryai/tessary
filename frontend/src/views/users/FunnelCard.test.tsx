@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The funnel card of board P1. Expected values are the board's: Active 1,014 "including 61 new", Silent, not judged
+ * The funnel card of the Users page. Expected values are the design's: Active 1,014 "including 61 new", Silent, not judged
  * 47 "quiet longer than usual", Probably stopped 125 "about 141 expected". The bugs worth catching: a stage that shows
  * the wrong count or caption, a stage that does not open its own tab of the ID list, and a funnel picture that still
  * claims a stop count the stage withholds.

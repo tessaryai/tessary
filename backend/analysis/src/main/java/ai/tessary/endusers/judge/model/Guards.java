@@ -2,8 +2,8 @@
 package ai.tessary.endusers.judge.model;
 
 /**
- * The seven level 2 guards, one for each {@code tessary.end-users.guards.*} install key. A guard that is off removes
- * only that guard; the v3 rule behind it stays.
+ * The seven guards, one for each {@code tessary.end-users.guards.*} install key. A guard that is off removes
+ * only that guard; the rule behind it stays.
  */
 public record Guards(
         boolean notJudgedWithoutPastCheck,

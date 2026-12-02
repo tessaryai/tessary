@@ -4,7 +4,7 @@ package ai.tessary.endusers.judge;
 import java.util.Arrays;
 
 /**
- * Helpers of the reference {@code logic.py}: Wilson limits, the empirical quantile and the circular pair count. Each
+ * Helpers of the reference judge: Wilson limits, the empirical quantile and the circular pair count. Each
  * keeps the reference operation order, so a value at a cut falls on the same side as in the reference.
  */
 public final class Stats {

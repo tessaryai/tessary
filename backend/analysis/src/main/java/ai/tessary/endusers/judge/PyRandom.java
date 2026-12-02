@@ -4,7 +4,7 @@ package ai.tessary.endusers.judge;
 /**
  * Python's {@code random.Random(seed).random()}: MT19937 seeded from an integer the way CPython does it ({@code
  * init_by_array} over the 32-bit words of the seed's absolute value), and a 53-bit double from two draws. The own null
- * of an issue must draw the same sequence as the reference {@code logic.py}.
+ * of an issue must draw the same sequence as the reference judge whose outputs are the fixtures under {@code test/resources/endusers/reference}.
  */
 public final class PyRandom {
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The Probably stopped stage in the seven states of board P6. Expected strings are the board texts, with the
+ * The Probably stopped stage in its seven states. Expected strings are the design texts, with the
  * days-needed note of "not judged yet" as the words contract fixed it. The bugs worth catching: a withheld state that
  * prints a count (0, "about undefined") in place of the dash, a reason that does not show, the expected count shown
  * as the named count, and red on a count that names no user ID.

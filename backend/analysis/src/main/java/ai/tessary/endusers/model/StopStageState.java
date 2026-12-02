@@ -4,7 +4,7 @@ package ai.tessary.endusers.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** What the Probably stopped stage may show, by the first rule that applies (level 2 withholding rule); {@code cannot_be_named_yet} is the full state with the notice of spec 7.2. */
+/** What the Probably stopped stage may show, by the first rule that applies (the withholding rule); {@code cannot_be_named_yet} is the full state with the notice. */
 public enum StopStageState implements WireCode {
     HISTORY_TOO_SHORT("history_too_short"),
     NOT_JUDGED_YET("not_judged_yet"),

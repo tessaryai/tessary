@@ -7,7 +7,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The day series of spec 2. Keys are the key indexes left after aliasing: an alias member's days are in its
+ * The day series. Keys are the key indexes left after aliasing: an alias member's days are in its
  * representative's entry.
  *
  * @param t0Id the first day with a trace that carries a user ID

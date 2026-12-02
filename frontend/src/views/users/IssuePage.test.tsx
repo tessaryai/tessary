@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * The issue page of board P2 and the drawer of board P3, opened by ?silent=1. Expected values are the boards' for C-118:
+ * The issue page and its silent user IDs drawer, opened by ?silent=1. Expected values are the designs' for C-118:
  * "About 23 user IDs lost (11 to 35)" under the badge "Evidence of loss", 112 user IDs hit of which 96 are compared,
  * 8 late and 8 with no similar user IDs, and 46 hit user IDs silent now, grouped "Hit 8 weeks ago", "Hit 6 to 7 weeks
  * ago" and "Hit 5 weeks ago" with "+ 38 more, hit 1 to 4 weeks ago" under them. The bugs worth catching: a headline
@@ -286,7 +286,7 @@ describe("IssuePage", () => {
     expect(screen.queryByText(C118_NOTE)).toBeNull();
   });
 
-  // Spec 3.5: with the group or key banner, every issue note ends with the caveat, shown verdict or not.
+  // With the group or key banner, every issue note ends with the caveat, shown verdict or not.
   it("groupOrKeyBanner_endsEveryNoteWithTheCaveat", async () => {
     api.getEndUsersOverview.mockResolvedValue(overview({ banners: [BANNERS.groupOrKeyIds] }));
     api.getEndUserIssue.mockResolvedValue(C118_ISSUE);

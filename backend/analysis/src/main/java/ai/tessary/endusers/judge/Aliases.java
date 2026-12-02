@@ -10,8 +10,8 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * The aliases of spec 3.2: session and thread links are pooled, and only one-to-one links are kept (one successor for
- * the earlier ID, one predecessor for the later ID, reading 4 of spec 5). A chain of links is one unit whose
+ * The aliases: session and thread links are pooled, and only one-to-one links are kept (one successor for
+ * the earlier ID, one predecessor for the later ID). A chain of links is one unit whose
  * representative is its last ID.
  */
 public final class Aliases {
