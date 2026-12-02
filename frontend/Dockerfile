@@ -32,11 +32,18 @@ FROM caddy:2-alpine AS runtime
 # Non-root, so setcap must run in this stage (capabilities do not survive COPY --from) to let caddy
 # bind :443. apk upgrade picks up the openssl the base image lags on; curl and libcurl are deleted
 # because nothing here calls them (the healthcheck uses busybox wget, caddy links no libcurl).
+# caddy is always 100:101, the ids every existing caddy-data and caddy-config volume is owned by.
+# Left to take the next free system id, it moved when a base rebuild added klogd on 100:101, and the
+# entrypoint could no longer write /config/Caddyfile on any upgraded install (v1.16.0). Whatever
+# account the base puts on those ids is removed; nothing in this image runs as it.
 RUN apk upgrade --no-cache \
     && apk del --no-cache curl libcurl \
     && apk add --no-cache libcap \
     && setcap 'cap_net_bind_service=+ep' /usr/bin/caddy \
-    && addgroup -S caddy && adduser -S -G caddy caddy \
+    && for u in $(awk -F: '$3 == 100 { print $1 }' /etc/passwd); do deluser "$u"; done \
+    && for g in $(awk -F: '$3 == 101 { print $1 }' /etc/group); do delgroup "$g"; done \
+    && addgroup -S -g 101 caddy && adduser -S -u 100 -G caddy caddy \
+    && [ "$(id -u caddy):$(id -g caddy)" = "100:101" ] \
     && chown -R caddy:caddy /data /config /etc/caddy
 
 COPY --from=build --chown=caddy:caddy /app/dist /srv
