@@ -64,7 +64,7 @@
              choice here would not be caught automatically; this note is the record that the license
              was checked by hand at introduction time. -->
         <pdfbox.version>3.0.8</pdfbox.version>
-        <opentelemetry-instrumentation.version>2.33.1-alpha</opentelemetry-instrumentation.version>
+        <opentelemetry-instrumentation.version>2.34.0-alpha</opentelemetry-instrumentation.version>
         <!-- Tessary's own Java SDK (Apache-2.0, github.com/tessaryai/tessary-java, Maven Central). The app sends its
              agents' traces to a Tessary project with it when TESSARY_TOKEN is set; with no token it does nothing. -->
         <tessary-sdk.version>0.1.0-alpha.2</tessary-sdk.version>
