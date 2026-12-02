@@ -168,8 +168,8 @@ public class FoldService {
             routes.put(Route.of(t), 0);
             versions.put(t.projectVersionId(), 0);
             if (EndUserKeys.normalise(t.userId()) == null) continue;
-            if (t.sessionId() != null) sessions.add(t.sessionId());
-            if (t.threadId() != null) threads.add(t.threadId());
+            if (EndUserKeys.normalise(t.sessionId()) != null) sessions.add(Objects.requireNonNull(t.sessionId()));
+            if (EndUserKeys.normalise(t.threadId()) != null) threads.add(Objects.requireNonNull(t.threadId()));
         }
         routes.replaceAll((route, no) -> registry.routeNo(projectId, route.name(), route.callSiteId()));
         versions.replaceAll((version, no) -> registry.versionNo(projectId, version, day));

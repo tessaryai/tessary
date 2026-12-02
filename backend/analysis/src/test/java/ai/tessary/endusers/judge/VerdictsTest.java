@@ -489,6 +489,7 @@ class VerdictsTest {
         Facts facts = new Facts(
                 200,
                 t0,
+                t0,
                 null,
                 List.of(),
                 none,

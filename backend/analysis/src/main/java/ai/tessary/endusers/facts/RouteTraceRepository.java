@@ -73,10 +73,13 @@ public class RouteTraceRepository {
                       FROM trace t
                      WHERE
                 """ + WINDOW + """
-                ), f AS (
-                    SELECT w.*, s - max(e) OVER (PARTITION BY sid ORDER BY started_at, id
-                                                 ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS delay
+                ), d AS (
+                    SELECT id, s - max(e) OVER (PARTITION BY sid ORDER BY started_at, id
+                                                ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS delay
                       FROM w
+                     WHERE sid IS NOT NULL
+                ), f AS (
+                    SELECT w.*, d.delay FROM w LEFT JOIN d ON d.id = w.id
                 )
                 SELECT name, cs, count(*) AS traces,
                        count(*) FILTER (WHERE no_user) AS null_ids,
@@ -84,8 +87,11 @@ public class RouteTraceRepository {
                        count(*) FILTER (WHERE has_parent) AS with_parent,
                        count(*) FILTER (WHERE s % 60 = 0) AS second0,
                        count(*) FILTER (WHERE (s / 60) % 5 = 0) AS minute5,
-                       COALESCE(array_agg(delay ORDER BY delay)
-                                FILTER (WHERE sid IS NOT NULL AND delay BETWEEN 0 AND :reply), '{}') AS delays
+                       count(*) FILTER (WHERE delay BETWEEN 0 AND :reply) AS delays,
+                       percentile_cont(0.1) WITHIN GROUP (ORDER BY CAST(delay AS double precision))
+                           FILTER (WHERE delay BETWEEN 0 AND :reply) AS delay_q10,
+                       percentile_cont(0.9) WITHIN GROUP (ORDER BY CAST(delay AS double precision))
+                           FILTER (WHERE delay BETWEEN 0 AND :reply) AS delay_q90
                   FROM f
                 """ + only + """
                  GROUP BY name, cs
@@ -107,7 +113,9 @@ public class RouteTraceRepository {
                         rs.getInt("with_parent"),
                         rs.getInt("second0"),
                         rs.getInt("minute5"),
-                        delays(rs.getArray("delays"))))
+                        rs.getInt("delays"),
+                        rs.getObject("delay_q10", Double.class),
+                        rs.getObject("delay_q90", Double.class)))
                 .list();
     }
 
@@ -194,13 +202,6 @@ public class RouteTraceRepository {
     private static OffsetDateTime dayStart(int day) {
         return Instant.ofEpochSecond(day * (long) JudgeConstants.SECONDS_PER_DAY)
                 .atOffset(ZoneOffset.UTC);
-    }
-
-    private static double[] delays(Array array) throws SQLException {
-        Object[] values = (Object[]) array.getArray();
-        double[] delays = new double[values.length];
-        for (int i = 0; i < values.length; i++) delays[i] = ((Number) values[i]).doubleValue();
-        return delays;
     }
 
     private static int[] ints(Array array) throws SQLException {

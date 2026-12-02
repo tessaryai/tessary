@@ -9,10 +9,12 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /**
- * The two end-user kinds on the {@code job} table (plan 3.2). The dedupe key is {@code <project>:<day>} for the daily
+ * The two end-user kinds on the {@code job} table. The dedupe key is {@code <project>:<day>} for the daily
  * job and {@code <project>:<hour>} for the hit sweep; its unique index covers every status, so a day or an hour is
  * scheduled once and a dead job is not revived. Every time written here comes from the caller's clock in whole seconds,
- * because the lease columns compare as text.
+ * because the lease columns compare as text. Every write after the claim matches the claiming owner too: a job whose
+ * lease ran out and was claimed again belongs to its new runner, so the old runner can neither move its progress nor
+ * end it.
  */
 @Repository
 public class EndUserJobRepository {
@@ -85,13 +87,29 @@ public class EndUserJobRepository {
                 .update();
     }
 
+    /**
+     * {@code LeasedJobSql.claimBatchOfKind} with one more condition: a project being deleted is not claimed, because the
+     * purge is about to delete its job and every row the job would write.
+     */
     public Optional<EndUserJob> claim(Kind kind, String owner, Instant now, long leaseSeconds, int maxAttempts) {
-        return jdbc.sql(LeasedJobSql.claimBatchOfKind("job", COLUMNS, "created_at, id"))
+        return jdbc.sql("""
+                UPDATE job SET status = 'claimed', lease_owner = :owner,
+                               lease_expires_at = :expires, attempts = attempts + 1, updated_at = :now
+                WHERE id IN (
+                    SELECT j.id FROM job j
+                    WHERE j.kind = :kind
+                      AND (j.status = 'pending'
+                           OR (j.status = 'claimed' AND j.lease_expires_at < :now AND j.attempts < :maxAttempts))
+                      AND NOT EXISTS (SELECT 1 FROM project p WHERE p.id = j.project_id AND p.deleting_at IS NOT NULL)
+                    ORDER BY j.created_at, j.id
+                    FOR UPDATE OF j SKIP LOCKED
+                    LIMIT 1
+                )
+                """ + "RETURNING " + COLUMNS)
                 .param("kind", kind.wire)
                 .param("owner", owner)
                 .param("expires", now.plusSeconds(leaseSeconds).toString())
                 .param("now", now.toString())
-                .param("batch", 1)
                 .param("maxAttempts", maxAttempts)
                 .query((rs, n) -> new EndUserJob(
                         rs.getString("id"),
@@ -111,33 +129,48 @@ public class EndUserJobRepository {
                 .update();
     }
 
-    public void saveProgress(String id, String stage, Instant now) {
-        jdbc.sql("UPDATE job SET progress = jsonb_build_object('stage', CAST(:stage AS text)), updated_at = :now"
-                        + " WHERE id = :id")
-                .param("stage", stage)
-                .param("now", now.toString())
-                .param("id", id)
-                .update();
+    /**
+     * Records the last stage done and renews the lease, so a job whose stages each fit in the lease is not reclaimed
+     * while it runs.
+     *
+     * @return false when another runner holds the job: its lease ran out and it was claimed again
+     */
+    public boolean saveProgress(String id, String owner, String stage, Instant now, long leaseSeconds) {
+        return jdbc.sql("""
+                UPDATE job SET progress = jsonb_build_object('stage', CAST(:stage AS text)),
+                               lease_expires_at = :expires, updated_at = :now
+                 WHERE id = :id AND lease_owner = :owner
+                """)
+                        .param("stage", stage)
+                        .param("expires", now.plusSeconds(leaseSeconds).toString())
+                        .param("now", now.toString())
+                        .param("id", id)
+                        .param("owner", owner)
+                        .update()
+                == 1;
     }
 
-    public void markDone(String id, Instant now) {
+    public void markDone(String id, String owner, Instant now) {
         jdbc.sql("UPDATE job SET status = 'done', lease_owner = NULL, last_error = NULL, updated_at = :now"
-                        + " WHERE id = :id")
+                        + " WHERE id = :id AND lease_owner = :owner")
                 .param("now", now.toString())
                 .param("id", id)
+                .param("owner", owner)
                 .update();
     }
 
     /**
      * Releases a failed job: it stays {@code claimed} with no owner and is due again at {@code retryAt}, which the
-     * claim's reclaim leg counts against the attempt cap; at the cap it is dead. Returns the resulting status.
+     * claim's reclaim leg counts against the attempt cap; at the cap it is dead. Returns the resulting status, or empty
+     * when the job is gone (its project was purged mid-run) or another runner holds it.
      */
-    public String markFailed(String id, String error, Instant retryAt, Instant now, int maxAttempts) {
+    public Optional<String> markFailed(
+            String id, String owner, String error, Instant retryAt, Instant now, int maxAttempts) {
         return jdbc.sql("""
                 UPDATE job
                    SET status = CASE WHEN attempts >= :maxAttempts THEN :dead ELSE 'claimed' END,
                        lease_owner = NULL, lease_expires_at = :retryAt, last_error = :error, updated_at = :now
-                 WHERE id = :id
+                 WHERE id = :id AND lease_owner = :owner
                 RETURNING status
                 """)
                 .param("maxAttempts", maxAttempts)
@@ -146,7 +179,8 @@ public class EndUserJobRepository {
                 .param("error", error)
                 .param("now", now.toString())
                 .param("id", id)
+                .param("owner", owner)
                 .query(String.class)
-                .single();
+                .optional();
     }
 }

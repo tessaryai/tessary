@@ -39,7 +39,7 @@ function byWeeks(rows: EndUserSilentId[]): WeekGroup[] {
   return groups;
 }
 
-/** TD sets text-fg on the cell, so a tone goes on an inner span: two colours on one element resolve by CSS order. */
+/** The colour of each grade's state word. */
 const STATE_TONE: Record<EndUserGrade | "none", string> = {
   stopped: "text-error",
   probably_stopped: "text-fg-secondary",

@@ -18,6 +18,7 @@ import {
   issueHeadline,
   issueHowCounted,
   issueNoteUnder,
+  NO_ISSUE_NUMBERS,
   NOT_PROOF,
   openCase,
   PAGE_TITLE,
@@ -119,7 +120,11 @@ function Issue({ data, banners }: { data: EndUserIssue; banners: EndUserBanner[]
           </Link>
         }
       />
-      {issue && <IssueBody data={data} issue={issue} banners={banners} />}
+      {issue ? (
+        <IssueBody data={data} issue={issue} banners={banners} />
+      ) : (
+        <p className="text-body text-fg-secondary">{NO_ISSUE_NUMBERS}</p>
+      )}
     </>
   );
 }

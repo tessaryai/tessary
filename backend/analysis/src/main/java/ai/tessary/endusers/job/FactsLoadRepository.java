@@ -8,7 +8,6 @@ import ai.tessary.endusers.facts.ShapeSignature;
 import ai.tessary.endusers.hits.EndUserHitRepository;
 import ai.tessary.endusers.hits.EndUserHitRepository.Finding;
 import ai.tessary.endusers.hits.EndUserHitRepository.SessionRoutes;
-import ai.tessary.endusers.hits.HitRule;
 import ai.tessary.endusers.hits.HitRules;
 import ai.tessary.endusers.hits.IssueLineages;
 import ai.tessary.endusers.hits.IssueLineages.IssueLineage;
@@ -35,7 +34,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
-import java.util.stream.Collectors;
 import javax.sql.DataSource;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -85,12 +83,9 @@ public class FactsLoadRepository {
     /** @param keys key index to {@code user_key} */
     public record Loaded(Facts facts, List<byte[]> keys) {}
 
-    /** Distinct (user key, day) pairs in the window: the size the judge would hold. */
-    public long idDays(String projectId, int fromDay, int toDay) {
-        return jdbc.sql("""
-                SELECT count(*) FROM (SELECT DISTINCT user_key, day FROM end_user_day
-                                       WHERE project_id = :pid AND day BETWEEN :from AND :to) AS d
-                """)
+    /** The {@code end_user_day} rows in the window: the judge holds one array entry per row. */
+    public long dayRowCount(String projectId, int fromDay, int toDay) {
+        return jdbc.sql("SELECT count(*) FROM end_user_day WHERE project_id = :pid AND day BETWEEN :from AND :to")
                 .param("pid", projectId)
                 .param("from", fromDay)
                 .param("to", toDay)
@@ -140,6 +135,7 @@ public class FactsLoadRepository {
         Facts facts = new Facts(
                 asOfDay,
                 t0,
+                fromDay,
                 kept.isPresent() ? kept.getAsInt() : null,
                 ids,
                 days.columns(),
@@ -234,13 +230,11 @@ public class FactsLoadRepository {
             List<HitRow> out) {
         boolean stored = false;
         for (Finding finding : hits.findings(projectId, findingIds)) {
-            List<EndUserHitRepository.HitRow> rows = hits.stored(projectId, finding.id());
-            stored |= !rows.isEmpty();
-            HitRule rule = rules.ruleFor(finding.hitFinding());
-            Set<String> hitRoles = rule.hitRoles(
-                    rows.stream().map(EndUserHitRepository.HitRow::role).collect(Collectors.toSet()));
-            for (EndUserHitRepository.HitRow row : rows) {
-                if (!hitRoles.contains(row.role()) || row.day() < fromDay || row.day() > toDay) continue;
+            Set<String> roles = hits.storedRoles(projectId, finding.id());
+            stored |= !roles.isEmpty();
+            Set<String> hitRoles = rules.ruleFor(finding.hitFinding()).hitRoles(roles);
+            for (EndUserHitRepository.HitRow row : hits.stored(projectId, finding.id(), fromDay, toDay)) {
+                if (!hitRoles.contains(row.role())) continue;
                 Integer id = NO_USER_KEY.equals(row.userKey()) ? null : index.get(row.userKey());
                 if (row.routeNo() != EndUserHitRepository.SESSION_ONLY_ROUTE) {
                     out.add(new HitRow(issue, id, row.day(), row.routeNo(), Map.of(), row.refs()));

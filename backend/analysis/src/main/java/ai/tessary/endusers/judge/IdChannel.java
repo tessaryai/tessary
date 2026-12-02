@@ -304,9 +304,12 @@ public final class IdChannel {
                 share(before));
     }
 
-    /** The onset week needs normal weeks of 200 or more traces in the 8 weeks before it, so neither tally is empty. */
+    /**
+     * The share of a tally's traces with no user ID. A route named by the loss can have no rows before the onset, and
+     * an empty tally then has no trace without a user ID: 0, never the NaN that jsonb refuses.
+     */
     private static double share(long[] tally) {
-        return (double) tally[1] / tally[0];
+        return tally[0] == 0 ? 0.0 : (double) tally[1] / tally[0];
     }
 
     private static boolean affected(Set<String> affected, int route, int version, Set<Integer> nullVersions) {

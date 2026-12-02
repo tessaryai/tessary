@@ -302,6 +302,7 @@ class DaySeriesTest {
             return new Facts(
                     asOfDay,
                     t0,
+                    t0,
                     null,
                     List.copyOf(ids),
                     idDays,

@@ -209,6 +209,7 @@ class EndUserJudgeTest {
         return new Facts(
                 D,
                 40,
+                40,
                 null,
                 ids,
                 idDays,

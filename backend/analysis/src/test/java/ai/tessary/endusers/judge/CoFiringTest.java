@@ -46,6 +46,7 @@ class CoFiringTest {
         return new Facts(
                 200,
                 0,
+                0,
                 null,
                 List.of(),
                 none,

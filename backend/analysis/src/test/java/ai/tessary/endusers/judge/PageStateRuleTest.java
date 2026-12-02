@@ -468,6 +468,7 @@ class PageStateRuleTest {
             Facts facts = new Facts(
                     D,
                     0,
+                    0,
                     null,
                     List.of(),
                     new IdDays(

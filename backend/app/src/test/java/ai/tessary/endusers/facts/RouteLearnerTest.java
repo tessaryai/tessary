@@ -190,6 +190,11 @@ record RouteLearnerTest(
 
         assertAll(
                 () -> assertEquals(0.28, learned.statistics().follow(), 1e-12, "21 replies of 75 traces"),
+                () -> assertEquals(
+                        30.0,
+                        learned.statistics().delayQ10(),
+                        "the 21 delays are 10 to 210 seconds; rank 0.1 * 20 = 2 is the third, 30"),
+                () -> assertEquals(190.0, learned.statistics().delayQ90(), "rank 0.9 * 20 = 18 is the 19th, 190"),
                 () -> assertEquals(RouteClass.A, learned.routeClass(), "follow 0.28 is inside the margin of 0.3"),
                 () -> assertEquals(D - 10, learned.classSinceDay()),
                 () -> assertTrue(learned.nearCut()));

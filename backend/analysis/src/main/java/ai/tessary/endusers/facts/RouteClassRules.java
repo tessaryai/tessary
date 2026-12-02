@@ -59,9 +59,11 @@ public final class RouteClassRules {
     }
 
     /** The 10% and 90% quantiles of the reply delays; null with fewer than 20 delays. */
-    public static @Nullable Quantiles delayQuantiles(double[] delays) {
-        if (delays.length < FOLLOW_DELAYS_MIN) return null;
-        return new Quantiles(Stats.quantile(delays, 0.1), Stats.quantile(delays, 0.9));
+    public static @Nullable Quantiles delayQuantiles(RouteTally tally) {
+        Double q10 = tally.delayQ10();
+        Double q90 = tally.delayQ90();
+        if (tally.delays() < FOLLOW_DELAYS_MIN || q10 == null || q90 == null) return null;
+        return new Quantiles(q10, q90);
     }
 
     /**
@@ -83,7 +85,7 @@ public final class RouteClassRules {
             sampled += traces;
             if (pairs.onSchedule()) scheduled += traces;
         }
-        Quantiles q = delayQuantiles(tally.delays());
+        Quantiles q = delayQuantiles(tally);
         return new RouteStatistics(
                 tally.traces(),
                 tally.nullIds() / n,
@@ -91,7 +93,7 @@ public final class RouteClassRules {
                 tally.withParent() / n,
                 tally.second0() / n,
                 tally.minute5() / n,
-                tally.delays().length / n,
+                tally.delays() / n,
                 q == null ? null : q.q10(),
                 q == null ? null : q.q90(),
                 within60 == 0 ? null : (double) within2 / within60,

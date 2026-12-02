@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -355,15 +356,22 @@ public class EndUserHitRepository {
     }
 
     public List<HitRow> stored(String projectId, String findingId) {
+        return stored(projectId, findingId, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+
+    /** The finding's rows on days in {@code [fromDay, toDay]}. */
+    public List<HitRow> stored(String projectId, String findingId, int fromDay, int toDay) {
         return jdbc.sql("""
                 SELECT role, encode(user_key, 'hex') AS user_key, day, route_no, refs, source,
                        session_routes::text AS session_routes
                   FROM end_user_hit
-                 WHERE project_id = :pid AND finding_id = :fid
+                 WHERE project_id = :pid AND finding_id = :fid AND day BETWEEN :from AND :to
                  ORDER BY role, user_key, day, route_no
                 """)
                 .param("pid", projectId)
                 .param("fid", findingId)
+                .param("from", fromDay)
+                .param("to", toDay)
                 .query((rs, n) -> new HitRow(
                         rs.getString("role"),
                         rs.getString("user_key"),
@@ -373,6 +381,16 @@ public class EndUserHitRepository {
                         rs.getString("source"),
                         readSessions(rs.getString("session_routes"))))
                 .list();
+    }
+
+    /** The roles the finding has a row in, on any day; empty when it has none. */
+    public Set<String> storedRoles(String projectId, String findingId) {
+        return new TreeSet<>(
+                jdbc.sql("SELECT DISTINCT role FROM end_user_hit WHERE project_id = :pid AND finding_id = :fid")
+                        .param("pid", projectId)
+                        .param("fid", findingId)
+                        .query(String.class)
+                        .list());
     }
 
     private @Nullable String writeSessions(HitRow row) {

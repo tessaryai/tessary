@@ -325,6 +325,7 @@ class PastCheckTest {
         return new Facts(
                 asOf,
                 1000,
+                1000,
                 null,
                 List.of(),
                 new IdDays(

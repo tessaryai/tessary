@@ -20,8 +20,11 @@ public record EndUsersProperties(
 
         @DefaultValue("180") int judgeWindowDays,
 
-        /** User-ID days in the judge window above which the snapshot is not computed. */
-        @DefaultValue("1000000") long maxIdDays,
+        /**
+         * {@code end_user_day} rows in the judge window above which the snapshot is not computed. The judge's memory
+         * grows with these rows, one per user ID, day, route and version, each with up to 64 hashes.
+         */
+        @DefaultValue("1000000") long maxDayRows,
 
         /** Reclaim window for a daily job whose worker died mid-run. */
         @DefaultValue("1800") long leaseSeconds,

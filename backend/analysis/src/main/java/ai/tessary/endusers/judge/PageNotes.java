@@ -287,11 +287,12 @@ public final class PageNotes {
 
     /**
      * The share by which all traces of the outage day fell under the median day of the {@link FoldOutage#MEDIAN_DAYS}
-     * days before it, a day with no trace counting 0; null when those days start before the history or hold no trace.
+     * days before it, a day with no trace counting 0; null when those days start before the history or before the judge
+     * window, whose null-day rows are all the facts hold, or hold no trace.
      */
     static @Nullable Double dropShare(Facts facts, int day) {
         int from = day - FoldOutage.MEDIAN_DAYS;
-        if (from < facts.t0()) return null;
+        if (from < facts.t0() || from < facts.windowStart()) return null;
         double[] totals = new double[FoldOutage.MEDIAN_DAYS];
         double today = 0;
         for (NullDay row : facts.nullDays()) {

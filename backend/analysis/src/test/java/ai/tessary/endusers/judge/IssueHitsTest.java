@@ -180,6 +180,7 @@ class IssueHitsTest {
         return new Facts(
                 200,
                 T0,
+                T0,
                 null,
                 ids,
                 idDays,

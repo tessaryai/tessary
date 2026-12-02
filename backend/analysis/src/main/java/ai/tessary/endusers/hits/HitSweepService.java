@@ -19,11 +19,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * Keeps {@code end_user_hit} current (plan 3.2). The hourly sweep rebuilds each finding with evidence newer than the
- * watermark, read again from 2 hours before it because writers commit late, plus each open finding whose hits come from
- * a detection table, since those keep firing after their evidence stops at 50. The first sweep reads all evidence. The
- * daily reconcile rebuilds open findings and findings with evidence in the last 7 days, which catches a user ID a later
- * batch filled and evidence that was removed.
+ * Keeps {@code end_user_hit} current. The hourly sweep rebuilds each finding with evidence newer than the watermark, read
+ * again from 2 hours before it because writers commit late, plus each open finding whose hits come from a detection
+ * table, since those keep firing after their evidence stops at 50. A sweep is queued only for a project with new
+ * evidence, so a detection finding of a project with none waits for the daily reconcile and its hits can be up to a day
+ * behind. The first sweep reads all evidence. The daily reconcile rebuilds open findings and findings with evidence in
+ * the last 7 days, which catches a user ID a later batch filled and evidence that was removed.
  */
 @Service
 public class HitSweepService {

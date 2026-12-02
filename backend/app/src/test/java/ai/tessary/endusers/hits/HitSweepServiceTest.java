@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -281,6 +282,32 @@ record HitSweepServiceTest(
                 List.of("witness|" + key(pid, "edge-user") + "|" + (TODAY - 29) + "|1|2"),
                 rows(pid),
                 "the live days start at TODAY - 28, so the two refs read while both traces lived stay");
+    }
+
+    /**
+     * The bug: the judge reads a finding's rows over the whole horizon and drops the old ones in memory; the windowed
+     * read must return the rows of the window only, and the roles must still come from every day.
+     */
+    @Test
+    void storedInAWindow_readsItsDaysOnly_andRolesFromEveryDay() {
+        String pid = project("hits-window");
+        HitSeeds seed = new HitSeeds(jdbc, pid);
+        seed.trace("t-old", null, "user-1", at(TODAY - 5, 10));
+        seed.trace("t-new", null, "user-2", at(TODAY - 2, 10));
+        seed.finding("f-window", "tool_error", "{\"cause_kind\":\"rate_shift\"}");
+        seed.evidence("f-window", "member", "t-old", null, CREATED);
+        seed.evidence("f-window", "witness", "t-new", null, CREATED);
+        sweep(pid, NOW);
+
+        assertAll(
+                () -> assertEquals(
+                        List.of("witness|" + key(pid, "user-2") + "|" + (TODAY - 2) + "|1|1"),
+                        hits.stored(pid, "f-window", TODAY - 3, TODAY).stream()
+                                .map(r -> r.role() + "|" + r.userKey() + "|" + r.day() + "|" + r.routeNo() + "|"
+                                        + r.refs())
+                                .toList()),
+                () -> assertEquals(Set.of("member", "witness"), hits.storedRoles(pid, "f-window")),
+                () -> assertEquals(Set.of(), hits.storedRoles(pid, "f-none")));
     }
 
     @Test

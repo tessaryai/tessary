@@ -26,6 +26,7 @@ import {
   activeHeader,
   FUNNEL_HEADING,
   HIT_BY_NOTE,
+  NO_IDS_IN_STAGE,
   ID_COLUMNS,
   idState,
   idWhy,
@@ -156,11 +157,15 @@ function StageView({ overview, stage }: { overview: EndUserOverview; stage: EndU
         items={STAGES.map((s) => ({ value: s, label: stageTab(s, n[s]), to: `?stage=${s}` }))}
         className="mb-6"
       />
-      {total != null && (
-        <div className="flex flex-col gap-6">
-          <IdList stage={stage} total={total} />
-          <p className="text-small text-muted">{HIT_BY_NOTE}</p>
-        </div>
+      {total === 0 ? (
+        <p className="text-body text-fg-secondary">{NO_IDS_IN_STAGE}</p>
+      ) : (
+        total != null && (
+          <div className="flex flex-col gap-6">
+            <IdList stage={stage} total={total} />
+            <p className="text-small text-muted">{HIT_BY_NOTE}</p>
+          </div>
+        )
       )}
     </>
   );

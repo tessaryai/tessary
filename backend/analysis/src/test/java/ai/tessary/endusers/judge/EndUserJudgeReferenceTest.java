@@ -190,6 +190,7 @@ class EndUserJudgeReferenceTest {
             Facts facts = new Facts(
                     run.get("as_of_day").asInt(),
                     run.get("t0").asInt(),
+                    run.get("t0").asInt(),
                     run.get("horizon_days").asInt(),
                     ids(csv(dir + "ids.csv")),
                     idDays(csv(dir + "id_days.csv.gz")),

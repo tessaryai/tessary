@@ -13,6 +13,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param asOfDay the last closed UTC day, {@code D}
  * @param t0 the stored history start day, never the start of the window
+ * @param windowStart the first day of the judge window: the null-day rows, outage days and gap days start here
  * @param horizonDays how long facts are kept; null when there is no limit
  * @param storedRouteClasses the classes the learn step stored
  * @param outageDays days on which every route fell under the outage share of its 28-day median
@@ -22,6 +23,7 @@ import org.jspecify.annotations.Nullable;
 public record Facts(
         int asOfDay,
         int t0,
+        int windowStart,
         @Nullable Integer horizonDays,
         List<IdInfo> ids,
         IdDays idDays,

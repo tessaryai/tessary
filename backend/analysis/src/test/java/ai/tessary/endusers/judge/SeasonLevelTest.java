@@ -243,6 +243,7 @@ class SeasonLevelTest {
             return new Facts(
                     D,
                     560,
+                    560,
                     null,
                     List.of(),
                     new IdDays(

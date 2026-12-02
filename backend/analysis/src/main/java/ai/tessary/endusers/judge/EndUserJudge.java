@@ -173,9 +173,12 @@ public final class EndUserJudge {
                         "ids_needed", (double) TOO_EARLY_IDS));
     }
 
-    /** The size budget of plan 3.8: a window above {@code maxIdDays} user-ID days is not computed. */
-    public static boolean overBudget(long idDays, long maxIdDays) {
-        return idDays > maxIdDays;
+    /**
+     * The size budget: a window above {@code maxDayRows} user-ID day rows is not computed, because the judge holds every
+     * row of the window in memory.
+     */
+    public static boolean overBudget(long dayRows, long maxDayRows) {
+        return dayRows > maxDayRows;
     }
 
     private static PageStateResult refusal(PageState state, PageStateReason reason, Map<String, Double> numbers) {
@@ -260,36 +263,37 @@ public final class EndUserJudge {
                     : new IssueEstimate(Map.of(), h);
             boolean clustersExist = !accountOf.isEmpty();
             Map<String, Verdicts.Decision> decisions = new LinkedHashMap<>();
+            // Only a shown issue draws its curve, so only its trials, one cell per covered ID and day, are kept.
             Map<String, List<Trial>> trialsOf = new HashMap<>();
             for (IssueInput issue : facts.issues()) {
                 String key = issue.lineageKey();
                 LineageHits lineage = hits.byLineage().get(key);
                 LineageEstimate first = estimate.byLineage().get(key);
                 PopulationReading.Result pop = null;
+                List<Trial> trials = null;
                 if (first != null) {
                     boolean dropAccounts =
                             clustersExist && first.accEff() < FEW_ACCOUNTS && first.withoutAccounts() != null;
-                    List<Trial> trials = trials(lineage, dropAccounts);
-                    trialsOf.put(key, trials);
+                    trials = trials(lineage, dropAccounts);
                     pop = PopulationReading.read(lineage, trials, h, facts.asOfDay(), accountOf);
                 }
-                decisions.put(
-                        key,
-                        Verdicts.decide(new Verdicts.Input(
-                                page.state(),
-                                page.groupBanner(),
-                                guards,
-                                facts.horizonDays(),
-                                facts.asOfDay() - series.t0Id(),
-                                odds.f(),
-                                issue.metricShift(),
-                                lineage,
-                                first,
-                                Verdicts.ageHit(lineage, covered, facts.asOfDay()),
-                                Verdicts.tVis(lineage, covered, odds),
-                                clustersExist,
-                                pop,
-                                tracer.verdict())));
+                Verdicts.Decision decision = Verdicts.decide(new Verdicts.Input(
+                        page.state(),
+                        page.groupBanner(),
+                        guards,
+                        facts.horizonDays(),
+                        facts.asOfDay() - series.t0Id(),
+                        odds.f(),
+                        issue.metricShift(),
+                        lineage,
+                        first,
+                        Verdicts.ageHit(lineage, covered, facts.asOfDay()),
+                        Verdicts.tVis(lineage, covered, odds),
+                        clustersExist,
+                        pop,
+                        tracer.verdict()));
+                decisions.put(key, decision);
+                if (trials != null && decision.shown()) trialsOf.put(key, trials);
             }
             Set<String> shown = new TreeSet<>();
             Map<String, IssueRank.Ranked> ranked = new TreeMap<>();

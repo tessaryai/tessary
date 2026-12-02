@@ -166,11 +166,15 @@ function CaseRow({
   const mark = rcaMark(item);
 
   return (
-    // The chip is a link of its own, so it sits beside the row button, not inside it.
-    <div className="flex items-center w-full bg-surface hover:bg-hover transition-colors gap-4 pr-4">
+    // The chip is a link of its own, so it sits beside the row button, not inside it. The whole row opens the case,
+    // as it shows by its hover; the button's click reaches the row too, so a keyboard opens it the same way.
+    <div
+      onClick={(e) => {
+        if (!(e.target as Element).closest("a")) onOpen(item.id);
+      }}
+      className="flex items-center w-full bg-surface hover:bg-hover transition-colors gap-4 pr-4 cursor-pointer">
       <button
         type="button"
-        onClick={() => onOpen(item.id)}
         className="flex items-center flex-1 min-w-0 text-left cursor-pointer gap-4 py-3.5 pl-4">
         {!resolved && <StateDot state={item.state} analysed={item.rca_verdict != null} />}
 

@@ -283,6 +283,7 @@ class TracerTest {
             return new Facts(
                     asOfDay,
                     0,
+                    0,
                     null,
                     infos,
                     idDays,

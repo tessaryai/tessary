@@ -338,6 +338,7 @@ class EstimateTest {
             Facts facts = new Facts(
                     asOf,
                     0,
+                    0,
                     null,
                     List.of(),
                     idDays,

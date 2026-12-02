@@ -198,6 +198,24 @@ class PageNotesTest {
                 "day 962 is before the history, so no drop share");
     }
 
+    /**
+     * The bug: in a project older than the judge window, an outage in the window's first 28 days reads the days before
+     * the window, which hold no null-day row, as days with no trace, so the median and the drop are too low.
+     */
+    @Test
+    void outageBanner_noDropShare_whenItsDaysStartBeforeTheWindow() {
+        Fixture f = new Fixture();
+        f.outageDays = List.of(990);
+        for (int d = 970; d < 990; d++) f.nullDays.add(new NullDay(d, 1, 1, 90, 0));
+        f.nullDays.add(new NullDay(990, 1, 1, 18, 0));
+        f.windowStart = 970;
+
+        assertEquals(
+                List.of(new Banner(BannerCode.OUTAGE, Map.of("day", 990.0, "days", 1.0))),
+                PageNotes.banners(f.inputs(), noSeason(), null),
+                "days 962 to 969 are before the window, so no drop share");
+    }
+
     @Test
     void outageBanner_onlyWithItsGuard() {
         Fixture f = new Fixture();
@@ -523,6 +541,7 @@ class PageNotesTest {
         final List<IdInfo> infos = new ArrayList<>();
         final List<NullDay> nullDays = new ArrayList<>();
         int t0Id = 800;
+        int windowStart = 800;
         Map<String, Double> oneDayShareByShape = Map.of();
 
         @Nullable
@@ -603,6 +622,7 @@ class PageNotesTest {
             Facts facts = new Facts(
                     D,
                     t0Id,
+                    windowStart,
                     null,
                     infos,
                     new IdDays(

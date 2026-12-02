@@ -17,16 +17,24 @@ import {
   verdictWord,
 } from "./usersWords";
 
-/** Board P4: the user IDs a case hit and its verdict, read on its own so a failed read stays inside the block. The overview's banners decide the note's caveat. */
+/** The user IDs a case hit and its verdict, read on its own so a failed read stays inside the block. The overview's banners decide the note's caveat. */
 export function CaseUsersBlock({ caseId }: { caseId: string }) {
   const api = useProjectApi();
   const q = useQuery(endUserQueries.caseBlock(api, caseId));
   const overview = useQuery(endUserQueries.overview(api));
   if (q.isError) return <ErrorNote error={q.error} />;
-  if (overview.isError) return <ErrorNote error={overview.error} />;
-  if (q.isPending || overview.isPending) return <LoadingRow />;
+  if (q.isPending) return <LoadingRow />;
   const block = q.data;
   const issue = block.issue;
+  // The count needs only the block. The verdict's note waits for the overview's banners, which can add a caveat to it.
+  const verdict =
+    issue == null ? null : overview.isError ? (
+      <ErrorNote error={overview.error} />
+    ) : overview.isPending ? (
+      <LoadingRow />
+    ) : (
+      <Verdict block={block} issue={issue} banners={overview.data.banners} />
+    );
   return (
     <Card className="border border-border grid gap-5 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:items-center">
       <div className="flex flex-col gap-3">
@@ -35,7 +43,7 @@ export function CaseUsersBlock({ caseId }: { caseId: string }) {
         ) : (
           <CountLine {...caseCountLine(block)} />
         )}
-        {issue && <Verdict block={block} issue={issue} banners={overview.data.banners} />}
+        {verdict}
       </div>
       {issue?.curve && <RetentionChart variant="block" issue={{ ...issue, curve: issue.curve }} />}
     </Card>

@@ -23,12 +23,14 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Schedules and runs the two end-user jobs (plan 3.2). The hourly hit sweep is one job for each project with new
+ * Schedules and runs the two end-user jobs. The hourly hit sweep is one job for each project with new
  * evidence; the daily job is one for each active project after 01:00 UTC for the last closed UTC day, and runs its
  * stages in order, storing the last stage done so a retry starts after it. One job runs at a time in this process, so
  * the jobs never hold more than one connection of the pool. A failed job is due again after {@link #RETRY_DELAY} and is
  * dead after {@code max-attempts}. Logs carry the stage, row counts and durations: a stage's exception message can hold
- * a user ID or key, so only its class is logged and stored.
+ * a user ID or key, so only its class is logged and stored. Each stage done renews the lease; a runner whose lease ran out
+ * and whose job another runner claimed stops at its next stage boundary and writes nothing to the job, and a stage run
+ * twice that way is safe, because every stage is safe to run again.
  */
 @Component
 public class EndUsersWorker {
@@ -129,7 +131,7 @@ public class EndUsersWorker {
                 fail(kind, job, stage, e, began);
                 return;
             }
-            jobs.saveProgress(job.id(), stage.name(), now());
+            boolean held = jobs.saveProgress(job.id(), owner, stage.name(), now(), props.leaseSeconds());
             StructuredLog.info(log, Markers.OPS, "endusers.job.stage")
                     .message("%s stage %s wrote %d rows", kind.name(), stage.name(), rows)
                     .field("project", job.projectId())
@@ -139,15 +141,34 @@ public class EndUsersWorker {
                     .field("rows", rows)
                     .durationMs(began)
                     .log();
+            if (!held) {
+                lost(kind, job, stage);
+                return;
+            }
         }
-        jobs.markDone(job.id(), now());
+        jobs.markDone(job.id(), owner, now());
+    }
+
+    private void lost(Kind kind, EndUserJob job, EndUsersStage stage) {
+        StructuredLog.warn(log, Markers.OPS, "endusers.job.lease_lost")
+                .message("%s job lost its lease after stage %s; another runner holds it", kind.name(), stage.name())
+                .field("project", job.projectId())
+                .field("job", kind.name())
+                .field("day", job.day())
+                .field("stage", stage.name())
+                .log();
     }
 
     private void fail(Kind kind, EndUserJob job, EndUsersStage stage, RuntimeException e, Instant began) {
         String error = e.getClass().getName();
         Instant now = now();
-        String status =
-                jobs.markFailed(job.id(), stage.name() + ": " + error, now.plus(RETRY_DELAY), now, props.maxAttempts());
+        Optional<String> released = jobs.markFailed(
+                job.id(), owner, stage.name() + ": " + error, now.plus(RETRY_DELAY), now, props.maxAttempts());
+        if (released.isEmpty()) {
+            lost(kind, job, stage);
+            return;
+        }
+        String status = released.get();
         StructuredLog.warn(log, Markers.OPS, "endusers.job.stage_failed")
                 .message(
                         "%s stage %s failed with %s on attempt %d of %d; job is %s",

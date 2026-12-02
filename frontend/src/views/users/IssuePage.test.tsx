@@ -61,6 +61,7 @@ const FEW_ACCOUNTS = issue({
 
 const SILENT_BUTTON = "Hit user IDs that are silent now · 46 →";
 const NOT_PROOF = "A difference in stops, not proof of cause.";
+const NO_ISSUE_NUMBERS = "No numbers for this issue yet. The next daily run counts it.";
 
 const C118_NOTE =
   "41 of 96 compared hit user IDs have probably stopped in the 21 days after a hit. 18 were expected from similar user IDs not yet hit.";
@@ -246,12 +247,14 @@ describe("IssuePage", () => {
     );
   });
 
-  // Bug: an issue the snapshot has no row for prints numbers, a badge or the drawer from nothing.
-  it("noIssueRow_showsHeaderOnly", async () => {
+  // Bug: an issue the snapshot has no row for prints numbers, a badge or the drawer from nothing, or an empty page
+  // under its header that says nothing about why.
+  it("noIssueRow_showsHeaderAndSaysNoNumbersYet", async () => {
     api.getEndUserIssue.mockResolvedValue(issue({ page_state: "collecting", as_of: null, silent_now: null, issue: null }));
     open();
 
     expect(await screen.findByRole("link", { name: "Open case C-118" })).toBeTruthy();
+    expect(screen.getByText(NO_ISSUE_NUMBERS)).toBeTruthy();
     expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
     expect(screen.queryByText(NOT_PROOF)).toBeNull();
     expect(screen.queryByText("Evidence of loss")).toBeNull();

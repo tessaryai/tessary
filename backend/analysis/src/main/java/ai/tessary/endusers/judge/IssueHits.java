@@ -47,7 +47,7 @@ public final class IssueHits {
                         .mapToInt(Integer::intValue)
                         .sum();
                 new TreeMap<>(row.sessionRoutes())
-                        .forEach((r, n) -> e.routes.merge(r, row.refs() * n / total, Double::sum));
+                        .forEach((r, n) -> e.routes.merge(r, (double) row.refs() * n / total, Double::sum));
             }
             Integer first = e.first;
             Integer last = e.last;

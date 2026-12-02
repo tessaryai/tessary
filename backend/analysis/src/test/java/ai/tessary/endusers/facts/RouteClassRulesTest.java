@@ -65,7 +65,7 @@ class RouteClassRulesTest {
 
     @Test
     void scheduleShare_countsTracesOfIdsWithFourOrMore_andPoolsTheConcentration() {
-        RouteTally tally = tally(14, new double[0]);
+        RouteTally tally = tally(14, 0, null, null);
         List<RouteSample> samples = List.of(
                 sample(new int[] {540, 540, 540, 540, 540, 540}),
                 sample(new int[] {540, 541, 560, 580, 600}),
@@ -80,7 +80,7 @@ class RouteClassRulesTest {
 
     @Test
     void statistics_sharesOfTheRoutesTraces() {
-        RouteTally tally = new RouteTally("chat.turn", "cs1", 40, 4, 30, 2, 10, 12, new double[] {5, 6, 7, 8});
+        RouteTally tally = new RouteTally("chat.turn", "cs1", 40, 4, 30, 2, 10, 12, 4, 5.3, 7.7);
 
         RouteStatistics s = RouteClassRules.statistics(tally, List.of());
 
@@ -188,15 +188,11 @@ class RouteClassRulesTest {
 
     @Test
     void followDelays_need20() {
-        double[] nineteen = IntStream.rangeClosed(1, 19).asDoubleStream().toArray();
-        double[] twenty = IntStream.rangeClosed(1, 20).asDoubleStream().toArray();
-
-        RouteClassRules.Quantiles q = RouteClassRules.delayQuantiles(twenty);
+        RouteClassRules.Quantiles q = RouteClassRules.delayQuantiles(tally(100, 20, 2.9, 18.1));
 
         assertAll(
-                () -> assertNull(RouteClassRules.delayQuantiles(nineteen)),
-                () -> assertEquals(2.9, q.q10(), 1e-9),
-                () -> assertEquals(18.1, q.q90(), 1e-9));
+                () -> assertNull(RouteClassRules.delayQuantiles(tally(100, 19, 2.8, 17.2))),
+                () -> assertEquals(new RouteClassRules.Quantiles(2.9, 18.1), q));
     }
 
     private static RouteClass rule(RouteStatistics s) {
@@ -224,12 +220,12 @@ class RouteClassRulesTest {
         return new RouteStatistics(100, nullShare, inputShare, parentShare, 0.0, 0.0, 0.0, null, null, null, 0.0, null);
     }
 
-    private static RouteTally tally(int traces, double[] delays) {
-        return new RouteTally("r", "cs", traces, 0, 0, 0, 0, 0, delays);
+    private static RouteTally tally(int traces, int delays, @Nullable Double q10, @Nullable Double q90) {
+        return new RouteTally("r", "cs", traces, 0, 0, 0, 0, 0, delays, q10, q90);
     }
 
     private static RouteTally inputs(int traces, int withInput) {
-        return new RouteTally("r", "cs", traces, 0, withInput, 0, 0, 0, new double[0]);
+        return new RouteTally("r", "cs", traces, 0, withInput, 0, 0, 0, 0, null, null);
     }
 
     private static RouteSample sample(int[] minutes) {

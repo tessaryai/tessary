@@ -368,6 +368,7 @@ class StatesTest {
             return new Facts(
                     D,
                     800,
+                    800,
                     null,
                     ids,
                     new IdDays(

@@ -322,6 +322,7 @@ class StopStageRuleTest {
         return new Facts(
                 1000,
                 800,
+                800,
                 null,
                 ids,
                 new IdDays(

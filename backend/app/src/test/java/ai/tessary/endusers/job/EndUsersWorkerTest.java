@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.IntPredicate;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -139,7 +140,7 @@ record EndUsersWorkerTest(
                 false,
                 props.historyDays(),
                 props.judgeWindowDays(),
-                props.maxIdDays(),
+                props.maxDayRows(),
                 props.leaseSeconds(),
                 props.maxAttempts(),
                 props.guards());
@@ -221,6 +222,126 @@ record EndUsersWorkerTest(
                                 .single(),
                         "a job whose worker died past the cap is dead-lettered too"),
                 () -> assertFalse(fold.days(crashed).contains(1), "it is not claimed again"));
+    }
+
+    /**
+     * The bug: the lease is set once at the claim, so a job whose stages together outlast it is claimed again by another
+     * replica while it still runs.
+     */
+    @Test
+    void stageDone_renewsTheLease() {
+        Project p = TenantFixture.bootstrap(tenants, "eu-job-renew").project();
+        MovingClock clock = new MovingClock(DAY_START.plus(Duration.ofMinutes(65)));
+        Instant afterFold = clock.instant().plus(Duration.ofMinutes(25));
+        List<String> seenBySecondStage = new ArrayList<>();
+        EndUsersStage fold = stage("fold", (pid, day) -> {
+            if (pid.equals(p.id())) clock.set(afterFold);
+        });
+        EndUsersStage learn = stage("learn", (pid, day) -> {
+            if (pid.equals(p.id())) seenBySecondStage.add(leaseExpiry(p));
+        });
+        EndUsersWorker worker = new EndUsersWorker(jobs, new Stub("hits"), List.of(fold, learn), props, clock);
+
+        isolate(p);
+        worker.dailyTick();
+
+        assertEquals(
+                List.of(afterFold.plusSeconds(props.leaseSeconds()).toString()),
+                seenBySecondStage,
+                "the fold's progress write moves the lease to 30 minutes after the fold ended");
+    }
+
+    /**
+     * The bug: a runner whose lease ran out keeps writing to the job after another runner claimed it, so it moves the
+     * new runner's progress and marks the job done under it.
+     */
+    @Test
+    void jobClaimedByAnotherRunner_isLeftToIt() {
+        Project p = TenantFixture.bootstrap(tenants, "eu-job-stolen").project();
+        MovingClock clock = new MovingClock(DAY_START.plus(Duration.ofMinutes(65)));
+        EndUsersStage fold = stage(
+                "fold",
+                (pid, day) -> jdbc.sql(
+                                "UPDATE job SET lease_owner = 'other-runner', attempts = 2 WHERE kind = 'end_users'"
+                                        + " AND project_id = :pid")
+                        .param("pid", pid)
+                        .update());
+        Stub sweep = new Stub("sweep");
+        EndUsersWorker worker = new EndUsersWorker(jobs, new Stub("hits"), List.of(fold, sweep), props, clock);
+
+        isolate(p);
+        worker.dailyTick();
+
+        assertAll(
+                () -> assertEquals("claimed|2|", jobState(p), "the other runner's job keeps its state"),
+                () -> assertEquals("other-runner", leaseOwner(p)),
+                () -> assertEquals(0, sweep.calls(p), "the first runner stops at the stage boundary"));
+    }
+
+    /**
+     * The bug: a stage fails after the project purge deleted its job, the release finds no row and throws, and the drain
+     * stops before the next project's job.
+     */
+    @Test
+    void failedStage_onAPurgedJob_letsTheDrainGoOn() {
+        Project purged = TenantFixture.bootstrap(tenants, "eu-job-purged").project();
+        Project next = TenantFixture.bootstrap(tenants, "eu-job-after-purged").project();
+        MovingClock clock = new MovingClock(DAY_START.plus(Duration.ofMinutes(30)));
+        seedJob(purged, "end_users", purged.id() + ":1", "pending", 0, null);
+        seedJob(next, "end_users", next.id() + ":1", "pending", 0, null);
+        jdbc.sql("UPDATE job SET created_at = '2026-06-14T00:00:01Z' WHERE kind = 'end_users' AND project_id = :pid")
+                .param("pid", next.id())
+                .update();
+        Stub after = new Stub("sweep");
+        EndUsersStage fold = stage("fold", (pid, day) -> {
+            if (!pid.equals(purged.id())) return;
+            jdbc.sql("DELETE FROM job WHERE kind = 'end_users' AND project_id = :pid")
+                    .param("pid", pid)
+                    .update();
+            throw new IllegalStateException("the purge took the rows");
+        });
+        EndUsersWorker worker = new EndUsersWorker(jobs, new Stub("hits"), List.of(fold, after), props, clock);
+
+        isolate(purged, next);
+        worker.dailyTick();
+
+        assertAll(
+                () -> assertEquals(List.of(1), after.days(next), "the next project's job ran"),
+                () -> assertEquals("done|1|sweep", jobState(next)));
+    }
+
+    /** The bug: a job of a project being deleted is claimed, and its stages write rows the purge is deleting. */
+    @Test
+    void projectBeingDeleted_isNotClaimed() {
+        Project p = TenantFixture.bootstrap(tenants, "eu-job-deleting").project();
+        MovingClock clock = new MovingClock(DAY_START.plus(Duration.ofMinutes(30)));
+        seedJob(p, "end_users", p.id() + ":1", "pending", 0, null);
+        jdbc.sql("UPDATE project SET deleting_at = :at WHERE id = :pid")
+                .param("at", clock.instant().toString())
+                .param("pid", p.id())
+                .update();
+        Stub fold = new Stub("fold");
+        EndUsersWorker worker = worker(clock, props, new Stub("hits"), fold);
+
+        isolate(p);
+        worker.dailyTick();
+
+        assertAll(() -> assertEquals(0, fold.calls(p)), () -> assertEquals("pending|0|", jobState(p)));
+    }
+
+    private static EndUsersStage stage(String name, BiConsumer<String, Integer> body) {
+        return new EndUsersStage() {
+            @Override
+            public String name() {
+                return name;
+            }
+
+            @Override
+            public long run(String projectId, int day) {
+                body.accept(projectId, day);
+                return 1;
+            }
+        };
     }
 
     /** Each tick schedules a job for every project in the shared database; none is left for a later claim. */

@@ -278,6 +278,27 @@ describe("the user IDs hit", () => {
   });
 });
 
+// Bug: the row was one button, then the RCA mark and the row's right edge moved outside it, so pressing them opened
+// nothing although the whole row still lit up on hover.
+describe("the row outside its button", () => {
+  it("opens the case from the RCA mark, and the chip still opens the Users view", async () => {
+    api.getTriage.mockResolvedValue(triage({ cases: [kase("m", { rca_run_state: "running", rca_run_since: null })] }));
+    api.getEndUserHitCounts.mockResolvedValue({
+      cases: [{ ...HIT_COUNTS.cases[0], case_id: "m", case_ref: "CASE-m" }],
+    });
+    renderPage();
+
+    const row = (await screen.findByText("Case m")).closest("button")!.parentElement!;
+    const mark = row.lastElementChild!;
+    expect(mark.closest("button")).toBeNull();
+    fireEvent.click(mark);
+    expect(currentLocation()).toBe("/orgs/acme/projects/default/cases/m");
+
+    fireEvent.click(within(row).getByRole("link"));
+    expect(currentLocation()).toBe("/orgs/acme/projects/default/users/issues/m");
+  });
+});
+
 describe("the lenses", () => {
   it("switches to the closed bucket and back, pressed while it shows", async () => {
     renderPage();

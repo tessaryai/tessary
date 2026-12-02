@@ -438,6 +438,7 @@ class SharedSilenceTest {
             return new Facts(
                     asOfDay,
                     t0,
+                    t0,
                     null,
                     ids,
                     idDays,

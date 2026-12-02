@@ -68,6 +68,7 @@ export const PAGE_TITLE = "Users";
 export const ARROW = "→";
 export const NO_CASES = "No cases yet. An issue shows here when a finding becomes a case in Triage.";
 export const NOT_APPLICABLE = "This issue shifts a measure for all traffic; it has no hit user IDs.";
+export const NO_ISSUE_NUMBERS = "No numbers for this issue yet. The next daily run counts it.";
 
 export const STAGE_LABELS: Record<EndUserStage, string> = {
   active: "Active",
@@ -630,6 +631,7 @@ export const ID_COLUMNS = {
   hitBy: "Hit by",
 };
 export const HIT_BY_NOTE = '"Hit by" names only issues with evidence of loss or few accounts.';
+export const NO_IDS_IN_STAGE = "No user IDs are in this stage.";
 export const stoppedHeader = (named: number, expected: number) =>
   `${userIds(named)} named, about ${whole(expected)} expected.`;
 export const STOPPED_EXPLAIN =

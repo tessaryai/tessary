@@ -96,12 +96,13 @@ on `end_user_fold_day` is set when every route falls under 30% of its 28-day med
 
 ## Hits
 
-The hit sweep stores every evidence role of each ref, joined to `COALESCE(span.user_id,
-trace.user_id)`, with the trace's route and UTC start day. A session-only ref takes the user ID of the
+The hit sweep stores every evidence role of each ref, joined to the span's user ID, or the trace's
+when the span's is missing or blank, with the trace's route and UTC start day. A session-only ref takes the user ID of the
 session's earliest trace that has one, and the day of its last trace. Each hour it rebuilds every
 finding with evidence newer than the watermark (re-read 2 hours behind), plus each open finding whose
-hits come from a detection table, since those keep firing after their evidence stops. The first run
-reads all live evidence. The daily reconcile catches a user ID a later batch filled in and evidence
+hits come from a detection table, since those keep firing after their evidence stops. A sweep is queued
+only for a project with new evidence, so the detection hits of a project with none can be up to a day
+behind, until the daily reconcile. The first run reads all live evidence. The daily reconcile catches a user ID a later batch filled in and evidence
 that was removed.
 
 Which rows count as hits is a rule picked when the rows are read, from `hits/EndUserHitSource`.
@@ -164,7 +165,8 @@ reads a later one. Each logs its name, its row count and its duration.
 
 The page state refuses at once and relaxes only after two equal runs (the memory of the last two is
 on `end_user_project`). A refused page skips the estimate, so every issue is `page_refused`. Above
-`max-id-days` user-ID days in the window the job writes a snapshot with page state `not_computed`;
+`max-day-rows` `end_user_day` rows in the window (one per ID, day, route and version, which is what the judge holds
+in memory) the job writes a snapshot with page state `not_computed`;
 the fold and the hit sweep go on.
 
 The three stages are Active (state `active` with no substate, and `new`), Silent, not judged

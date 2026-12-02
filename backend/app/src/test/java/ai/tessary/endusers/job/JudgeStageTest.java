@@ -309,6 +309,40 @@ record JudgeStageTest(
                         "a run that computed no state leaves no memory"));
     }
 
+    /**
+     * The bug: the budget counts distinct (user ID, day) pairs while the judge holds one entry per day row, so an ID on
+     * three routes passes a budget its rows are three times over.
+     */
+    @Test
+    void budget_countsDayRows_notIdDays() {
+        Seed s = seed("eu-judge-budget-rows", D - 60);
+        byte[] ana = key("ana");
+        s.user(ana, "ana", D, D, true);
+        for (int route = 1; route <= 3; route++) {
+            s.route(route, "A");
+            s.day(ana, D, route);
+        }
+        EndUsersProperties twoRows = new EndUsersProperties(
+                props.collectEnabled(),
+                props.historyDays(),
+                props.judgeWindowDays(),
+                2,
+                props.leaseSeconds(),
+                props.maxAttempts(),
+                props.guards());
+        FactsLoadRepository noLoad = new FactsLoadRepository(dataSource, routes, hits, lineages, rules, horizon) {
+            @Override
+            public Loaded load(String projectId, int asOfDay, int fromDay, int t0, List<PageState> memory) {
+                throw new AssertionError("the full fact load must not run");
+            }
+        };
+
+        new JudgeStage(noLoad, writer, projects, routes, twoRows, transactions).run(s.pid(), D);
+
+        assertEquals(
+                PageState.NOT_COMPUTED, snapshots.latest(s.pid()).orElseThrow().pageState());
+    }
+
     @Test
     void noUserIdProject_getsNoUserIdSnapshot_cheaply() {
         Seed s = seed("eu-judge-no-id", D - 30);
@@ -457,12 +491,12 @@ record JudgeStageTest(
         }
     }
 
-    /** The stage with a loader that counts {@code idDays} user-ID days and fails a full fact load. */
-    private JudgeStage stage(long idDays) {
+    /** The stage with a loader that counts {@code dayRows} user-ID day rows and fails a full fact load. */
+    private JudgeStage stage(long dayRows) {
         FactsLoadRepository counting = new FactsLoadRepository(dataSource, routes, hits, lineages, rules, horizon) {
             @Override
-            public long idDays(String projectId, int fromDay, int toDay) {
-                return idDays;
+            public long dayRowCount(String projectId, int fromDay, int toDay) {
+                return dayRows;
             }
 
             @Override

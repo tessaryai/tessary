@@ -101,13 +101,13 @@ public class JudgeStage implements EndUsersStage {
             return 0;
         }
         int fromDay = day - props.judgeWindowDays() + 1;
-        long idDays = facts.idDays(projectId, fromDay, day);
-        if (EndUserJudge.overBudget(idDays, props.maxIdDays())) {
+        long dayRows = facts.dayRowCount(projectId, fromDay, day);
+        if (EndUserJudge.overBudget(dayRows, props.maxDayRows())) {
             long rows = write(projectId, refused(day, PageState.NOT_COMPUTED, null, Map.of(), List.of()), null);
-            logRun(projectId, day, PageState.NOT_COMPUTED, idDays, rows, began);
+            logRun(projectId, day, PageState.NOT_COMPUTED, dayRows, rows, began);
             return rows;
         }
-        if (idDays == 0) {
+        if (dayRows == 0) {
             PageStateResult page =
                     EndUserJudge.withoutIds(day, t0, facts.nullDays(projectId, fromDay, day), routes.stored(projectId));
             long rows = write(
@@ -136,7 +136,7 @@ public class JudgeStage implements EndUsersStage {
                         .field("durationMs", durationMs)
                         .log());
         long rows = write(projectId, run(day, loaded, judgment), judgment.page().ruleState());
-        logRun(projectId, day, judgment.page().state(), idDays, rows, began);
+        logRun(projectId, day, judgment.page().state(), dayRows, rows, began);
         return rows;
     }
 
@@ -317,13 +317,13 @@ public class JudgeStage implements EndUsersStage {
     }
 
     private static void logRun(
-            String projectId, int day, @Nullable PageState state, long idDays, long rows, Instant began) {
+            String projectId, int day, @Nullable PageState state, long dayRows, long rows, Instant began) {
         StructuredLog.info(log, Markers.OPS, "endusers.judge")
-                .message("judged %d user-ID days into page state %s; wrote %d rows", idDays, state, rows)
+                .message("judged %d user-ID day rows into page state %s; wrote %d rows", dayRows, state, rows)
                 .field("project", projectId)
                 .field("day", day)
                 .field("pageState", state == null ? null : state.wire())
-                .field("idDays", idDays)
+                .field("dayRows", dayRows)
                 .field("rows", rows)
                 .durationMs(began)
                 .log();

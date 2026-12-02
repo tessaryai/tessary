@@ -411,6 +411,7 @@ class IdChannelTest {
             return new Facts(
                     asOfDay,
                     0,
+                    0,
                     null,
                     List.copyOf(ids),
                     idDays,

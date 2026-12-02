@@ -53,6 +53,17 @@ const bodyRows = () => within(within(screen.getByRole("table")).getAllByRole("ro
 afterEach(cleanup);
 
 describe("UserIdsPage", () => {
+  // Bug: a stage with no user IDs draws a table header over no rows, which reads as a list that failed to load.
+  it("emptyStage_saysSo_withNoTable", async () => {
+    const o = overview();
+    api.getEndUsersOverview.mockResolvedValue(overview({ stages: { ...o.stages!, silent: 0 } }));
+    api.getEndUserIds.mockResolvedValue(page("silent", []));
+    open("?stage=silent");
+
+    expect(await screen.findByText("No user IDs are in this stage.")).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
   // I1. Bug: a tab drops its count, or switching tabs does not write ?stage= and read that stage's list.
   it("tabs_showCounts_andSwitchStage", async () => {
     api.getEndUsersOverview.mockResolvedValue(overview());

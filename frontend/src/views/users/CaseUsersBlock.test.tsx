@@ -135,8 +135,8 @@ describe("CaseUsersBlock", () => {
     expect(screen.queryByText(/flagged traces/)).toBeNull();
   });
 
-  // CB4, the block's half. Bug: a failed read, of the block or of the overview that decides the note's caveat, shows an
-  // empty block, or a generic line without the server's code.
+  // CB4, the block's half. Bug: a failed read of the block shows an empty block, or a generic line without the server's
+  // code; a failed read of the overview, which only decides the note's caveat, hides the count with it.
   it("a failed read shows the error in the block", async () => {
     api.getEndUserCaseBlock.mockRejectedValue(new ApiError(500, { code: "END_USER.READ_FAILED", message: "no read" }));
     draw();
@@ -150,11 +150,13 @@ describe("CaseUsersBlock", () => {
     draw();
 
     expect((await screen.findByRole("alert")).textContent).toContain("END_USER.OVERVIEW_FAILED");
+    expect(screen.getByText(/user IDs hit/)).toBeTruthy();
     expect(screen.queryByText(STOPS)).toBeNull();
   });
 
-  // Bug: a read still in flight shows an empty block, so it reads as a case with nothing to say.
-  it("says it is loading while the read is in flight", () => {
+  // Bug: a read still in flight shows an empty block, so it reads as a case with nothing to say; a slow overview holds
+  // back the count it has no part in.
+  it("says it is loading while the read is in flight", async () => {
     api.getEndUserCaseBlock.mockReturnValue(pending());
     draw();
 
@@ -165,6 +167,8 @@ describe("CaseUsersBlock", () => {
     api.getEndUsersOverview.mockReturnValue(pending());
     draw();
 
+    expect(await screen.findByText(/user IDs hit/)).toBeTruthy();
     expect(screen.getByText("Loading…")).toBeTruthy();
+    expect(screen.queryByText(STOPS)).toBeNull();
   });
 });
