@@ -14,8 +14,16 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanContext;
 import io.opentelemetry.api.trace.TraceFlags;
 import io.opentelemetry.api.trace.TraceState;
+import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.Scope;
+import io.opentelemetry.sdk.common.CompletableResultCode;
+import io.opentelemetry.sdk.trace.ReadWriteSpan;
+import io.opentelemetry.sdk.trace.ReadableSpan;
+import io.opentelemetry.sdk.trace.SdkTracerProvider;
+import io.opentelemetry.sdk.trace.SpanProcessor;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class AgentTracesTest {
@@ -37,6 +45,56 @@ class AgentTracesTest {
             assertEquals("rca", TessaryContext.fromContext(parent).callSite());
             assertFalse(TessaryContext.fromContext(parent).isExcluded());
         }
+    }
+
+    @Test
+    void theLlmCallsInsideAnAgentTraceInheritItsCallSiteAndExclusion() {
+        // Bug: span.makeCurrent() made only the root span current, so the chat spans each agent turn starts saw no
+        // scope: no call site reached Tessary, and on the self-telemetry project the turns were sent anyway.
+        Map<String, TessaryContext> seen = new HashMap<>();
+        SdkTracerProvider provider = SdkTracerProvider.builder()
+                .addSpanProcessor(new SpanProcessor() {
+                    @Override
+                    public void onStart(Context parentContext, ReadWriteSpan span) {
+                        seen.put(span.getName(), TessaryContext.fromContext(parentContext));
+                    }
+
+                    @Override
+                    public boolean isStartRequired() {
+                        return true;
+                    }
+
+                    @Override
+                    public void onEnd(ReadableSpan span) {}
+
+                    @Override
+                    public boolean isEndRequired() {
+                        return false;
+                    }
+
+                    @Override
+                    public CompletableResultCode shutdown() {
+                        return CompletableResultCode.ofSuccess();
+                    }
+                })
+                .build();
+        Tracer tracer = provider.get("ai.tessary.test");
+        AgentTraces traces = new AgentTraces(new SelfTelemetryProperties(SELF));
+
+        for (String project : new String[] {"proj_customer", SELF}) {
+            AgentTraces.Trace trace = traces.start(tracer.spanBuilder("invoke_agent rca"), project, "rca");
+            try (Scope ignored = trace.makeCurrent()) {
+                tracer.spanBuilder("agent.llm_request " + project).startSpan().end();
+            } finally {
+                trace.span().end();
+            }
+        }
+        provider.close();
+
+        assertEquals("rca", seen.get("agent.llm_request proj_customer").callSite());
+        assertFalse(seen.get("agent.llm_request proj_customer").isExcluded());
+        assertEquals("rca", seen.get("agent.llm_request " + SELF).callSite());
+        assertTrue(seen.get("agent.llm_request " + SELF).isExcluded());
     }
 
     @Test

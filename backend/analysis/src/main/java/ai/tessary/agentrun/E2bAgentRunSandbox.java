@@ -110,11 +110,12 @@ public class E2bAgentRunSandbox implements AgentRunSandbox {
         if (launcherUrl.isBlank()) {
             throw new TessaryException(AgentRunError.LAUNCHER_MISCONFIGURED, NO_LAUNCHER);
         }
-        Span span = tracer.spanBuilder(OPERATION)
-                .setParent(traces.newTrace(req.projectId(), OPERATION + "/" + req.lane()))
-                .setSpanKind(SpanKind.CLIENT)
-                .startSpan();
-        try (var _ = span.makeCurrent()) {
+        AgentTraces.Trace trace = traces.start(
+                tracer.spanBuilder(OPERATION).setSpanKind(SpanKind.CLIENT),
+                req.projectId(),
+                OPERATION + "/" + req.lane());
+        Span span = trace.span();
+        try (var _ = trace.makeCurrent()) {
             span.setAttribute("langfuse.trace.name", OPERATION);
             span.setAttribute("tessary.project.id", req.projectId());
             span.setAttribute("langfuse.trace.metadata.project_id", req.projectId());

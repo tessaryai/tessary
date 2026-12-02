@@ -101,6 +101,8 @@ class E2bRcaSandboxTest {
                 .thenReturn(new AgentModels.Choice("grok-4.6", null, ModelProvider.GROK));
         SpanBuilder builder = mock(SpanBuilder.class, RETURNS_SELF);
         when(builder.startSpan()).thenReturn(span);
+        // The trace context is built with Context.with(span), which a mocked span would turn into null.
+        when(span.storeInContext(any())).thenCallRealMethod();
         Tracer tracer = mock(Tracer.class);
         when(tracer.spanBuilder(anyString())).thenReturn(builder);
         OpenTelemetry otel = mock(OpenTelemetry.class);

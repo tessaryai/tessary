@@ -114,11 +114,10 @@ public class JevDecisionClient implements DecisionClient {
     @Override
     public DecisionAnswer decide(String projectId, String lane, DecisionTarget target, DecisionRequest request) {
         ObjectNode body = requestBody(target, request);
-        Span span = tracer.spanBuilder(SPAN_NAME)
-                .setSpanKind(SpanKind.CLIENT)
-                .setParent(traces.newTrace(projectId, "decision/" + lane))
-                .startSpan();
-        try (var _ = span.makeCurrent()) {
+        AgentTraces.Trace trace =
+                traces.start(tracer.spanBuilder(SPAN_NAME).setSpanKind(SpanKind.CLIENT), projectId, "decision/" + lane);
+        Span span = trace.span();
+        try (var _ = trace.makeCurrent()) {
             recordRequest(span, projectId, lane, target);
             long started = System.nanoTime();
             String responseText = post(target, body);
