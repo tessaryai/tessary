@@ -17,6 +17,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import ai.tessary.llm.ModelProvider;
+import ai.tessary.llm.telemetry.AgentTraces;
 import ai.tessary.open.errors.DecisionError;
 import ai.tessary.open.errors.TessaryException;
 import ai.tessary.pricing.ModelRate;
@@ -76,7 +77,15 @@ class JevDecisionClientTest {
                         Optional.of(new ModelRate(BOOK, new ModelRates(new BigDecimal("0.042"), null, null, null))));
         PlatformCallPricer pricer = new PlatformCallPricer(new ModelResolver(books), books);
         return new JevDecisionClient(
-                http, mapper, OpenTelemetry.noop(), pricer, accountant, sleeper, Duration.ofSeconds(20), 3);
+                http,
+                mapper,
+                OpenTelemetry.noop(),
+                AgentTraces.none(),
+                pricer,
+                accountant,
+                sleeper,
+                Duration.ofSeconds(20),
+                3);
     }
 
     private static DecisionTarget typesafe() {
@@ -329,6 +338,7 @@ class JevDecisionClientTest {
                 http,
                 mapper,
                 OpenTelemetry.noop(),
+                AgentTraces.none(),
                 mock(PlatformCallPricer.class),
                 mock(LlmUsageAccountant.class),
                 sleeps::add,

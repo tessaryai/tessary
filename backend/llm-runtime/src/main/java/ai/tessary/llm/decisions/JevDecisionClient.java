@@ -4,6 +4,7 @@ package ai.tessary.llm.decisions;
 import ai.tessary.config.FrustrationProperties;
 import ai.tessary.llm.ModelCatalog;
 import ai.tessary.llm.ModelProvider;
+import ai.tessary.llm.telemetry.AgentTraces;
 import ai.tessary.open.errors.DecisionError;
 import ai.tessary.open.errors.TessaryException;
 import ai.tessary.pricing.PlatformCallPricer;
@@ -62,6 +63,7 @@ public class JevDecisionClient implements DecisionClient {
     private final HttpClient http;
     private final ObjectMapper mapper;
     private final Tracer tracer;
+    private final AgentTraces traces;
     private final PlatformCallPricer pricer;
     private final LlmUsageAccountant accountant;
     private final Sleeper sleeper;
@@ -72,6 +74,7 @@ public class JevDecisionClient implements DecisionClient {
     public JevDecisionClient(
             ObjectMapper mapper,
             OpenTelemetry openTelemetry,
+            AgentTraces traces,
             PlatformCallPricer pricer,
             LlmUsageAccountant accountant,
             FrustrationProperties props) {
@@ -79,6 +82,7 @@ public class JevDecisionClient implements DecisionClient {
                 HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build(),
                 mapper,
                 openTelemetry,
+                traces,
                 pricer,
                 accountant,
                 Thread::sleep,
@@ -90,6 +94,7 @@ public class JevDecisionClient implements DecisionClient {
             HttpClient http,
             ObjectMapper mapper,
             OpenTelemetry openTelemetry,
+            AgentTraces traces,
             PlatformCallPricer pricer,
             LlmUsageAccountant accountant,
             Sleeper sleeper,
@@ -98,6 +103,7 @@ public class JevDecisionClient implements DecisionClient {
         this.http = http;
         this.mapper = mapper;
         this.tracer = openTelemetry.getTracer("ai.tessary.llm");
+        this.traces = traces;
         this.pricer = pricer;
         this.accountant = accountant;
         this.sleeper = sleeper;
@@ -110,7 +116,7 @@ public class JevDecisionClient implements DecisionClient {
         ObjectNode body = requestBody(target, request);
         Span span = tracer.spanBuilder(SPAN_NAME)
                 .setSpanKind(SpanKind.CLIENT)
-                .setNoParent()
+                .setParent(traces.newTrace(projectId, "decision/" + lane))
                 .startSpan();
         try (var _ = span.makeCurrent()) {
             recordRequest(span, projectId, lane, target);

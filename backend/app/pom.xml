@@ -125,6 +125,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-opentelemetry</artifactId>
         </dependency>
+        <!-- Adds Tessary's span processor to the provider above when TESSARY_TOKEN is set, so the app's own agent
+             spans also go to a Tessary project (self-telemetry). No token: no beans, no traffic. -->
+        <dependency>
+            <groupId>ai.tessary</groupId>
+            <artifactId>tessary-spring-boot-starter</artifactId>
+        </dependency>
         <!-- Logback -> OpenTelemetry Logs bridge. Not pulled by the starter; the
              OTEL appender is declared in logback-spring.xml and attached to the
              autoconfigured SDK post-refresh in OtelExportConfig (Logback parses

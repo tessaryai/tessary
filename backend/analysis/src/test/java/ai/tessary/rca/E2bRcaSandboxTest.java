@@ -24,6 +24,7 @@ import ai.tessary.agentrun.ProviderStop;
 import ai.tessary.agentrun.StepWords;
 import ai.tessary.config.RcaProperties;
 import ai.tessary.llm.ModelProvider;
+import ai.tessary.llm.telemetry.AgentTraces;
 import ai.tessary.llmspi.ModelLane;
 import ai.tessary.open.errors.AgentRunError;
 import ai.tessary.open.errors.ErrorCode;
@@ -105,7 +106,7 @@ class E2bRcaSandboxTest {
         OpenTelemetry otel = mock(OpenTelemetry.class);
         when(otel.getTracer(anyString())).thenReturn(tracer);
         RcaProperties props = Props.of(RcaProperties.class, "agentic.timeout-ms", 900_000, "agentic.max-turns", 40);
-        return new E2bRcaSandbox(props, runner, runs, models, otel, MAPPER);
+        return new E2bRcaSandbox(props, runner, runs, models, otel, AgentTraces.none(), MAPPER);
     }
 
     private static AgentRunRepository.RunSummary openRun() {

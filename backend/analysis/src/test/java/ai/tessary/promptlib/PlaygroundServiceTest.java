@@ -25,6 +25,7 @@ import ai.tessary.llm.chat.ChatRequest;
 import ai.tessary.llm.chat.ChatResult;
 import ai.tessary.llm.chat.ChatTarget;
 import ai.tessary.llm.chat.ChatUsage;
+import ai.tessary.llm.telemetry.AgentTraces;
 import ai.tessary.open.errors.CommonError;
 import ai.tessary.open.errors.ErrorCode;
 import ai.tessary.open.errors.PlaygroundError;
@@ -168,6 +169,7 @@ class PlaygroundServiceTest {
                 new PlatformCallPricer(new ModelResolver(books), books),
                 accountant,
                 otel,
+                AgentTraces.none(),
                 new ChatProperties(60_000, 2, concurrency, 4096));
     }
 

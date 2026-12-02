@@ -33,6 +33,15 @@ tessary:
   # devdocs/reference/telemetry-contract.md.
   telemetry:
     enabled: ${TESSARY_TELEMETRY_ENABLED:true}
+  # Self-telemetry: this instance's own agent traces (RCA, finding triage, agent runs, decisions, the playground) sent
+  # to a Tessary project through the Tessary Java SDK. Off unless TESSARY_TOKEN (a project ingest key) and
+  # TESSARY_ENDPOINT are set; then only spans from the ai.tessary tracers go (SelfTelemetryConfig).
+  # TESSARY_SELF_TELEMETRY_PROJECT_ID names that project when it lives on this instance, so agent work on it is never
+  # sent back to it. Message content stays out of Tessary's copy unless TESSARY_CAPTURE_CONTENT=true: the agents'
+  # prompts quote other projects' traces.
+  self-telemetry:
+    project-id: ${TESSARY_SELF_TELEMETRY_PROJECT_ID:}
+  capture-content: ${TESSARY_CAPTURE_CONTENT:false}
   # Feature flags: nothing to configure. This build resolves a capability from the org's own
   # `org_feature_flag` rows (Settings -> Features) and, absent a row, from the build's
   # CapabilityDefaults. There is no SDK, no key and no `tessary.launchdarkly` block, and no
