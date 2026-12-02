@@ -9,6 +9,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -20,7 +21,9 @@ import org.springframework.stereotype.Repository;
  * The fold's writes. {@link #replaceDay} deletes a day's fact rows and writes the new ones; the caller holds one
  * transaction around it and {@link #writeFoldDay}, so a reader sees the old day or the new day, never a mix. An
  * {@code end_user} row only widens: its day range takes the earliest first day and the latest last day ever folded, and
- * its session token link is the AND of every fold's, because spec 3.1 reads every session of the ID.
+ * its session token link is the AND of every fold's, because the link holds only while every session of the ID holds a
+ * piece of its text. Rows of an erased key are dropped, so a refold of an erased ID's retained traces writes nothing of
+ * it.
  */
 @Repository
 public class DayFactsRepository {
@@ -29,13 +32,17 @@ public class DayFactsRepository {
 
     private final JdbcClient jdbc;
     private final NamedParameterJdbcTemplate named;
+    private final EndUserErasedRepository erased;
 
-    public DayFactsRepository(JdbcClient jdbc, NamedParameterJdbcTemplate named) {
+    public DayFactsRepository(JdbcClient jdbc, NamedParameterJdbcTemplate named, EndUserErasedRepository erased) {
         this.jdbc = jdbc;
         this.named = named;
+        this.erased = erased;
     }
 
     public void replaceDay(String projectId, DayFacts facts) {
+        erased.holdForWrite(projectId);
+        Set<String> gone = erased.keys(projectId);
         for (String table : List.of("end_user_day", "end_user_day_null", "end_user_alias_edge")) {
             jdbc.sql("DELETE FROM " + table + " WHERE project_id = :pid AND day = :day")
                     .param("pid", projectId)
@@ -50,6 +57,7 @@ public class DayFactsRepository {
                         :input, :parent)
                 """,
                 facts.idDays().stream()
+                        .filter(row -> !gone.contains(row.userKey()))
                         .map(row -> new MapSqlParameterSource()
                                 .addValue("pid", projectId)
                                 .addValue("key", HEX.parseHex(row.userKey()))
@@ -84,6 +92,7 @@ public class DayFactsRepository {
                 VALUES (:pid, :from, :to, :via, :day)
                 """,
                 facts.aliasEdges().stream()
+                        .filter(edge -> !gone.contains(edge.fromKey()) && !gone.contains(edge.toKey()))
                         .map(edge -> new MapSqlParameterSource()
                                 .addValue("pid", projectId)
                                 .addValue("from", HEX.parseHex(edge.fromKey()))
@@ -106,6 +115,7 @@ public class DayFactsRepository {
                     updated_at = now()
                 """,
                 facts.users().stream()
+                        .filter(user -> !gone.contains(user.userKey()))
                         .map(user -> new MapSqlParameterSource()
                                 .addValue("pid", projectId)
                                 .addValue("key", HEX.parseHex(user.userKey()))

@@ -61,6 +61,15 @@ record HitSeeds(JdbcClient jdbc, String pid) {
                 .update();
     }
 
+    void spanUser(String traceId, String spanId, String userId) {
+        jdbc.sql("UPDATE span SET user_id = :user WHERE project_id = :pid AND trace_id = :trace AND id = :id")
+                .param("user", userId)
+                .param("pid", pid)
+                .param("trace", traceId)
+                .param("id", spanId)
+                .update();
+    }
+
     void callSite(String id, @Nullable String schema) {
         jdbc.sql("INSERT INTO call_site (project_id, id, output_schema) VALUES (:pid, :id, :schema)")
                 .param("pid", pid)

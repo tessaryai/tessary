@@ -15,7 +15,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /**
- * The one {@code end_user_project} row of a project: the salt of its user keys, the fixed history start day, the
+ * The one {@code end_user_project} row of a project: the salt of its user keys, the history start day, the
  * watermarks of the hit sweep and the fold, and the last two page states. Every method creates the row on first use
  * with a fresh salt; a concurrent first use keeps the salt that was written first.
  */
@@ -60,12 +60,15 @@ public class EndUserProjectRepository {
                 """).param("pid", projectId).query((rs, n) -> map(rs)).single();
     }
 
-    /** Sets the history start day ({@code t0}) once; later calls leave it and return the stored day. */
-    public int fixHistoryStartDay(String projectId, int day) {
+    /**
+     * Lowers the history start day ({@code t0}) to {@code day} when it is unset or later, and returns the stored day. A
+     * historical import or a late flush can fold a day before the first one, and that day then starts the history.
+     */
+    public int lowerHistoryStartDay(String projectId, int day) {
         ensure(projectId);
         return jdbc.sql("""
                 UPDATE end_user_project
-                   SET history_start_day = COALESCE(history_start_day, :day), updated_at = now()
+                   SET history_start_day = LEAST(COALESCE(history_start_day, :day), :day), updated_at = now()
                  WHERE project_id = :pid
              RETURNING history_start_day
                 """)

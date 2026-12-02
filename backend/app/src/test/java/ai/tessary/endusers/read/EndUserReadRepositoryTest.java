@@ -2,11 +2,9 @@
 package ai.tessary.endusers.read;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ai.tessary.endusers.hits.HitFinding;
 import ai.tessary.endusers.judge.model.IssueResult.AccountLine;
@@ -345,10 +343,13 @@ record EndUserReadRepositoryTest(
                                         new CaseFinding("c-1", seed.id("f-quiet"))))));
     }
 
+    /**
+     * The bug: an erasure leaves a row of the key, or writes no tombstone, so the next fold of the kept traces brings the
+     * ID back.
+     */
     @Test
-    void erase_and_salt_readEveryColumn() {
+    void erase_deletesEveryRowOfTheKey_andKeepsOneTombstone() {
         ReadSeeds seed = seed("eu-repo-erase");
-        ReadSeeds none = seed("eu-repo-erase-none");
         seed.project(null);
         byte[] k = ReadSeeds.key("user-1");
         byte[] other = ReadSeeds.key("user-2");
@@ -362,11 +363,12 @@ record EndUserReadRepositoryTest(
         seed.aliasEdge(other, k, 20_301);
 
         Erased erased = eraser.erase(seed.pid(), k);
+        Erased again = eraser.erase(seed.pid(), k);
 
         assertAll(
-                () -> assertArrayEquals(ReadSeeds.SALT, eraser.salt(seed.pid()).orElseThrow()),
-                () -> assertTrue(eraser.salt(none.pid()).isEmpty()),
                 () -> assertEquals(new Erased(1, 2, 1, 1, 2), erased),
+                () -> assertEquals(new Erased(0, 0, 0, 0, 0), again),
+                () -> assertEquals(1, seed.rowsOfKey("end_user_erased", k), "one tombstone, however often"),
                 () -> assertEquals(7, erased.total()),
                 () -> assertEquals(1, seed.rows("end_user_day")));
     }

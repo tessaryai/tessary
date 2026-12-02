@@ -66,7 +66,14 @@ the larger of the project's trace TTL and `history-days` (400); a TTL of 0 keeps
 not a retention data class, because another build can fix the TTL of every data class, and the facts
 must still outlive the traces.
 
-`POST /erasures` deletes every row of one user key. It needs a signed-in session and `ORG_MANAGE`.
+`POST /erasures` erases one user key. It writes the key to `end_user_erased` and deletes every row of
+it: `end_user`, its day, hit and issue-hit rows, and every alias edge it is on. The traces the rows came from are
+not touched and stay until the trace TTL deletes them, so the fold, the hit rebuild and the judge's issue-hit write
+drop every row of a key in `end_user_erased`, and a later run cannot bring the ID back from the kept traces. Those
+traces still count in `end_user_day_null`, as traces of their route. The tombstone holds the salted key only and is
+kept for good. A writer takes a shared advisory lock on the project in its transaction before it reads the
+tombstones, and an erasure takes it exclusively, so a write that began first commits before the erasure deletes.
+The erasure needs a signed-in session and `ORG_MANAGE`.
 A user ID is never in a URL path; the drawer's link to `traces?q=<id>` exists only while the text
 does. Logs carry counts, the project ID, row counts and durations, and a failed stage logs only its
 exception class, because a message can hold an ID.

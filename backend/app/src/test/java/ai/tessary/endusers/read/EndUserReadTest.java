@@ -524,6 +524,37 @@ record EndUserReadTest(
         }
     }
 
+    /**
+     * The bug: every API key reads as role member, so the write-only key embedded in a customer's app pages through the
+     * project's user IDs.
+     */
+    @Test
+    void reads_refuseAWriteOnlyKey_andServeAQueryKey() {
+        Setup s = TenantFixture.bootstrap(tenants, "eu-read-key-scope");
+        new ReadSeeds(jdbc, s.project().id()).caseRow("c-1", 1, "classifier", false);
+        TenantContext write = key(s, KeyScope.WRITE);
+        TenantContext query = key(s, KeyScope.QUERY);
+
+        List<Executable> reads = List.of(
+                () -> controller.overview(write, org(s), proj(s)),
+                () -> controller.issues(write, org(s), proj(s)),
+                () -> controller.issue(write, org(s), proj(s), "C-1"),
+                () -> controller.silentIds(write, org(s), proj(s), "C-1", null),
+                () -> controller.ids(write, org(s), proj(s), "stopped", null, 50),
+                () -> controller.caseBlock(write, org(s), proj(s), "C-1"),
+                () -> controller.hitCounts(write, org(s), proj(s)));
+
+        for (Executable call : reads) assertCode(EndUserError.WRONG_KEY_SCOPE, call);
+        assertEquals(
+                List.of(),
+                data(controller.ids(query, org(s), proj(s), "stopped", null, 50))
+                        .ids());
+    }
+
+    private static TenantContext key(Setup s, KeyScope scope) {
+        return new TenantContext("user-key", null, s.org().id(), s.project().id(), "member", "tok-1", scope);
+    }
+
     /** The bug: a tie in days silent across a page edge repeats or drops a user ID, or another stage leaks in. */
     @Test
     void ids_keysetPage() {

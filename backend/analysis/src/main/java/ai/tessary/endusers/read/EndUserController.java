@@ -15,6 +15,7 @@ import ai.tessary.endusers.read.EndUserDtos.EndUserOverview;
 import ai.tessary.endusers.read.EndUserDtos.EndUserSilentIds;
 import ai.tessary.open.errors.EndUserError;
 import ai.tessary.open.errors.TessaryException;
+import ai.tessary.tenant.KeyScope;
 import ai.tessary.tenant.rbac.Permission;
 import ai.tessary.web.ApiResponse;
 import jakarta.validation.Valid;
@@ -28,8 +29,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The Users view. Every read needs {@code ORG_VIEW} on the project; {@code {caseId}} takes a case ULID or a reference
- * such as {@code C-118}. The erasure needs a signed-in session and {@code ORG_MANAGE}: a token context carries role
+ * The Users view. Every read needs {@code ORG_VIEW} on the project and, from an API key, the query or admin scope: a
+ * write-only key is the one embedded in customer apps, and these routes list user IDs. {@code {caseId}} takes a case
+ * ULID or a reference such as {@code C-118}. The erasure needs a signed-in session and {@code ORG_MANAGE}: a token context carries role
  * member, which holds {@code ORG_MANAGE}, so the session check comes first. No user ID is ever in a path.
  */
 @RestController
@@ -103,7 +105,10 @@ public class EndUserController {
         return ApiResponse.ok(service.hitCounts(read(ctx, orgSlug, projectSlug)));
     }
 
-    /** Deletes every stored row of one user ID. The ID travels in the body only. */
+    /**
+     * Erases one user ID: deletes its stored rows and keeps its salted key, so a later run does not count it again from
+     * the traces still kept. The traces are not deleted. The ID travels in the body only.
+     */
     @PostMapping("/erasures")
     public ApiResponse<EndUserErasure> erase(
             TenantContext ctx,
@@ -118,6 +123,8 @@ public class EndUserController {
 
     private String read(TenantContext ctx, String orgSlug, String projectSlug) {
         var r = tenants.requireProject(ctx, orgSlug, projectSlug);
+        if (ctx.isMcpToken() && !ctx.keyPermits(KeyScope.QUERY))
+            throw new TessaryException(EndUserError.WRONG_KEY_SCOPE);
         r.require(Permission.ORG_VIEW, "read the Users view");
         return r.project().id();
     }

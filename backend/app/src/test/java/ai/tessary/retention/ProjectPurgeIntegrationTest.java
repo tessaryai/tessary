@@ -134,16 +134,16 @@ record ProjectPurgeIntegrationTest(
     }
 
     /**
-     * {@code end_user_day} and {@code end_user_hit} grow with traffic, so the cascade of the final project delete would
-     * remove them in one statement; the other twelve are small and leave by cascade. The {@code deleted} count of the
-     * done line shows the two went through batches.
+     * The end-user tables that grow with traffic or hold a user key would otherwise leave in the one statement of the
+     * final project delete's cascade; the other eight are one row per project, route, version, day, finding or issue and
+     * leave by cascade. The {@code deleted} count of the done line shows the seven went through batches.
      */
     @Test
-    @DisplayName("a project's rows in every end-user table are gone, the two large tables deleted in batches")
+    @DisplayName("a project's rows in every end-user table are gone, the keyed and large tables deleted in batches")
     void projectPurge_emptiesEveryEndUserTable() {
         Project p = project("purge-end-users");
         endUserRows(p);
-        assertEquals(endUserTableCounts(1), endUserRowCounts(p), "one seeded row in each of the 14 tables");
+        assertEquals(endUserTableCounts(1), endUserRowCounts(p), "one seeded row in each of the 15 tables");
 
         LogCapture log = LogCapture.during(ProjectPurgeWorker.class, () -> {
             accept(p);
@@ -152,12 +152,14 @@ record ProjectPurgeIntegrationTest(
 
         assertEquals(endUserTableCounts(0), endUserRowCounts(p));
         assertEquals(
-                List.of(2L),
+                List.of(7L),
                 log.fields("project.purge.done").stream()
                         .filter(f -> p.id().equals(f.get("project")))
                         .map(f -> f.get("deleted"))
                         .toList(),
-                "the end_user_day and end_user_hit rows should be deleted by the batched purge, not the cascade");
+                "the tables that grow with traffic or hold a user key are emptied by the batched purge, not the"
+                        + " cascade: one row each of end_user_day, end_user_day_null, end_user_hit, end_user_issue_hit,"
+                        + " end_user_alias_edge, end_user_erased and end_user");
     }
 
     private static final List<String> END_USER_TABLES = List.of(
@@ -165,6 +167,7 @@ record ProjectPurgeIntegrationTest(
             "end_user_alias_edge",
             "end_user_day",
             "end_user_day_null",
+            "end_user_erased",
             "end_user_fold_day",
             "end_user_hit",
             "end_user_hit_summary",
@@ -229,6 +232,8 @@ record ProjectPurgeIntegrationTest(
                                    | $1         | lin-$1      | $3       | 20781         | true
             end_user_fold_day      | project_id | day   | folded_at | traces
                                    | $1         | 20781 | $6        | 1
+            end_user_erased        | project_id | user_key
+                                   | $1         | $4
             """, p.id(), salt, userKey, otherKey, slots, Instant.now());
     }
 

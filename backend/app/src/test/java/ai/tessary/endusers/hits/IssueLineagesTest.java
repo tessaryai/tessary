@@ -54,7 +54,7 @@ record IssueLineagesTest(TenantService tenants, JdbcClient jdbc, IssueLineages l
         seed.caseRow("c-b", 3, "tool_error", "tool", "tool:b", "error_rate", true, null);
         seed.finding("f-alarm", "frustration", "{\"cause_kind\":\"frustration_rate\"}");
         seed.finding("f-a", "tool_error", TOOL);
-        seed.finding("f-b", "paid_custom_rate", "{\"cause_kind\":\"custom_rate\"}");
+        seed.finding("f-b", "other_build_rate", "{\"cause_kind\":\"other_build_rate\"}");
         seed.attach("f-alarm", "c-alarm", "positive");
         seed.attach("f-a", "c-a", "positive");
         seed.attach("f-b", "c-b", "positive");

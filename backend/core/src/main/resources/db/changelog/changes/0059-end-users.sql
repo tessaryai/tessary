@@ -91,6 +91,7 @@ CREATE TABLE end_user_alias_edge (
     PRIMARY KEY (project_id, from_key, to_key, via, day),
     CONSTRAINT ck_end_user_alias_edge_via CHECK (via IN ('session', 'thread'))
 );
+CREATE INDEX ix_end_user_alias_edge_project_day ON end_user_alias_edge (project_id, day);
 
 -- Every evidence role is kept; which roles count as a hit is the detector's rule, applied when read. A ref to a session
 -- only is stored on route_no 0, and session_routes then holds one entry per session merged into the row:
@@ -113,6 +114,7 @@ CREATE TABLE end_user_hit (
         AND (session_routes IS NULL OR jsonb_typeof(session_routes) = 'array'))
 );
 CREATE INDEX ix_end_user_hit_project_key ON end_user_hit (project_id, user_key);
+CREATE INDEX ix_end_user_hit_project_day ON end_user_hit (project_id, day);
 
 CREATE TABLE end_user_hit_summary (
     project_id         text NOT NULL REFERENCES project(id) ON DELETE CASCADE,
@@ -225,6 +227,17 @@ CREATE TABLE end_user_issue_hit (
     PRIMARY KEY (project_id, lineage_key, user_key)
 );
 
+-- An erased user key. The traces its rows came from stay until they age out, so the fold, the hit rebuild and the judge
+-- skip a key that has a row here. It holds the salted key only, never the ID text, and is kept for good: a trace TTL of
+-- 0 keeps the traces for good too.
+CREATE TABLE end_user_erased (
+    project_id  text NOT NULL REFERENCES project(id) ON DELETE CASCADE,
+    user_key    bytea NOT NULL,
+    erased_at   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (project_id, user_key),
+    CONSTRAINT ck_end_user_erased_key CHECK (octet_length(user_key) = 16)
+);
+
 CREATE TABLE end_user_fold_day (
     project_id  text NOT NULL REFERENCES project(id) ON DELETE CASCADE,
     day         integer NOT NULL,
@@ -235,6 +248,7 @@ CREATE TABLE end_user_fold_day (
     PRIMARY KEY (project_id, day)
 );
 --rollback DROP TABLE end_user_fold_day;
+--rollback DROP TABLE end_user_erased;
 --rollback DROP TABLE end_user_issue_hit;
 --rollback DROP TABLE end_user_issue;
 --rollback DROP TABLE end_user_snapshot;
@@ -251,20 +265,37 @@ CREATE TABLE end_user_fold_day (
 
 --changeset evals:0059-end-user-job-kinds
 -- end_user_hits sweeps a project's new evidence once an hour (dedupe_key <project>:<hour>); end_users runs the daily
--- stages for a closed UTC day (dedupe_key <project>:<day>). Both are scheduled with ON CONFLICT DO NOTHING, so each
--- index holds a key for good: a done day or hour is never queued again.
+-- stages for a closed UTC day (dedupe_key <project>:<day>). job is never trimmed, so the new check is added NOT VALID:
+-- that takes ACCESS EXCLUSIVE only for the catalog change, without a scan, and the next changeset validates it under
+-- SHARE UPDATE EXCLUSIVE, which lets workers keep claiming and writing jobs.
 ALTER TABLE job DROP CONSTRAINT job_kind_check;
 ALTER TABLE job ADD CONSTRAINT job_kind_check
     CHECK ((kind = ANY (ARRAY['classifier'::text, 'pull'::text, 'usage_rollup'::text, 'rca'::text,
         'behavior_profile'::text, 'triage'::text, 'sop_compile'::text, 'project_delete'::text, 'end_users'::text,
-        'end_user_hits'::text])));
-CREATE UNIQUE INDEX ux_job_end_users ON job (dedupe_key) WHERE kind = 'end_users';
-CREATE UNIQUE INDEX ux_job_end_user_hits ON job (dedupe_key) WHERE kind = 'end_user_hits';
+        'end_user_hits'::text]))) NOT VALID;
 --rollback DELETE FROM job WHERE kind IN ('end_users', 'end_user_hits');
---rollback DROP INDEX ux_job_end_user_hits;
---rollback DROP INDEX ux_job_end_users;
 --rollback ALTER TABLE job DROP CONSTRAINT job_kind_check;
 --rollback ALTER TABLE job ADD CONSTRAINT job_kind_check CHECK ((kind = ANY (ARRAY['classifier'::text, 'pull'::text, 'usage_rollup'::text, 'rca'::text, 'behavior_profile'::text, 'triage'::text, 'sop_compile'::text, 'project_delete'::text])));
+
+--changeset evals:0059-end-user-job-kinds-validate
+-- Its own transaction, so the scan holds only SHARE UPDATE EXCLUSIVE and not the lock the ADD took.
+ALTER TABLE job VALIDATE CONSTRAINT job_kind_check;
+--rollback SELECT 1;
+
+--changeset evals:0059-job-end-users-index runInTransaction:false
+--preconditions onFail:HALT onError:HALT
+--precondition-sql-check expectedResult:0 SELECT count(*) FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relname = 'ux_job_end_users' AND NOT i.indisvalid
+-- Both kinds are scheduled with ON CONFLICT DO NOTHING, so each index holds a key for good: a done day or hour is never
+-- queued again. CONCURRENTLY keeps the workers writing job while it builds; a build that failed leaves an INVALID index
+-- that IF NOT EXISTS would skip, so the precondition halts on one: drop it and build again.
+CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS ux_job_end_users ON job (dedupe_key) WHERE kind = 'end_users';
+--rollback DROP INDEX CONCURRENTLY IF EXISTS ux_job_end_users;
+
+--changeset evals:0059-job-end-user-hits-index runInTransaction:false
+--preconditions onFail:HALT onError:HALT
+--precondition-sql-check expectedResult:0 SELECT count(*) FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relname = 'ux_job_end_user_hits' AND NOT i.indisvalid
+CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS ux_job_end_user_hits ON job (dedupe_key) WHERE kind = 'end_user_hits';
+--rollback DROP INDEX CONCURRENTLY IF EXISTS ux_job_end_user_hits;
 
 --changeset evals:0059-finding-evidence-project-created runInTransaction:false
 --preconditions onFail:HALT onError:HALT
@@ -274,3 +305,12 @@ CREATE UNIQUE INDEX ux_job_end_user_hits ON job (dedupe_key) WHERE kind = 'end_u
 -- INVALID index that IF NOT EXISTS would skip, so the precondition halts on one: drop it and build again.
 CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_finding_evidence_project_created ON finding_evidence (project_id, created_at, id);
 --rollback DROP INDEX CONCURRENTLY IF EXISTS ix_finding_evidence_project_created;
+
+--changeset evals:0059-trace-project-rolled-up runInTransaction:false
+--preconditions onFail:HALT onError:HALT
+--precondition-sql-check expectedResult:0 SELECT count(*) FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relname = 'ix_trace_project_rolled_up' AND NOT i.indisvalid
+-- The fold finds the days with a trace rolled up since its watermark, and no trace index has rolled_up_at.
+-- CONCURRENTLY keeps ingest writing while it builds; the precondition halts on an INVALID index left by a failed build.
+CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_trace_project_rolled_up ON trace (project_id, rolled_up_at)
+    WHERE rolled_up_at IS NOT NULL;
+--rollback DROP INDEX CONCURRENTLY IF EXISTS ix_trace_project_rolled_up;

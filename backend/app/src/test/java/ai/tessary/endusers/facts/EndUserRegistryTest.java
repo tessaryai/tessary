@@ -82,8 +82,9 @@ record EndUserRegistryTest(
         Instant rollup = Instant.parse("2026-11-24T03:30:00Z");
 
         EndUserProjectRepository.State fresh = projects.state(p.id());
-        int fixed = projects.fixHistoryStartDay(p.id(), 20513);
-        int kept = projects.fixHistoryStartDay(p.id(), 20400);
+        int fixed = projects.lowerHistoryStartDay(p.id(), 20513);
+        int kept = projects.lowerHistoryStartDay(p.id(), 20600);
+        int lowered = projects.lowerHistoryStartDay(p.id(), 20400);
         projects.setHitsWatermark(p.id(), hits);
         projects.setFoldWatermarks(p.id(), created, rollup);
         projects.rememberPageState(p.id(), PageState.OK);
@@ -93,10 +94,11 @@ record EndUserRegistryTest(
         assertAll(
                 () -> assertEquals(new EndUserProjectRepository.State(null, null, null, null, List.of()), fresh),
                 () -> assertEquals(20513, fixed),
-                () -> assertEquals(20513, kept, "the history start day is fixed once and never moves"),
+                () -> assertEquals(20513, kept, "a later folded day leaves the history start day"),
+                () -> assertEquals(20400, lowered, "an earlier folded day, such as an import, lowers it"),
                 () -> assertEquals(
                         new EndUserProjectRepository.State(
-                                20513, hits, created, rollup, List.of(PageState.IDS_UNRELIABLE, PageState.TOO_EARLY)),
+                                20400, hits, created, rollup, List.of(PageState.IDS_UNRELIABLE, PageState.TOO_EARLY)),
                         projects.state(p.id()),
                         "the memory keeps the last two page states, oldest first"));
     }

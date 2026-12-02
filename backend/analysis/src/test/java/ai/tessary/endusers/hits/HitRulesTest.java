@@ -22,7 +22,7 @@ class HitRulesTest {
 
     @Test
     void unknownDetectorKind_usesDefaultRule_andIsNotComplete() {
-        HitRule rule = rules.ruleFor(new HitFinding("paid_custom_rate", "custom_rate", false));
+        HitRule rule = rules.ruleFor(new HitFinding("other_build_rate", "other_build_rate", false));
 
         assertAll(
                 () -> assertEquals("default", rule.name()),
@@ -101,21 +101,23 @@ class HitRulesTest {
 
     @Test
     void anotherSourceAddsARule_forItsOwnKind() {
-        HitRule paid = new HitRule(
-                "paid_custom_rate",
+        HitRule other = new HitRule(
+                "other_build_rate",
                 Rows.EVIDENCE,
                 List.of(Set.of("witness")),
                 false,
                 Reach.MEMBER,
                 Completeness.COMPLETE);
-        HitRules withPaid = new HitRules(List.of(
+        HitRules withOther = new HitRules(List.of(
                 new OpenHitSource(),
-                f -> "paid_custom_rate".equals(f.classifierKey()) ? Optional.of(paid) : Optional.empty()));
+                f -> "other_build_rate".equals(f.classifierKey()) ? Optional.of(other) : Optional.empty()));
 
         assertAll(
-                () -> assertEquals(paid, withPaid.ruleFor(new HitFinding("paid_custom_rate", "custom_rate", false))),
                 () -> assertEquals(
-                        OpenHitSource.TOOL_ERROR, withPaid.ruleFor(new HitFinding("tool_error", "rate_shift", false))));
+                        other, withOther.ruleFor(new HitFinding("other_build_rate", "other_build_rate", false))),
+                () -> assertEquals(
+                        OpenHitSource.TOOL_ERROR,
+                        withOther.ruleFor(new HitFinding("tool_error", "rate_shift", false))));
     }
 
     @Test

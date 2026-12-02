@@ -90,7 +90,9 @@ public final class SharedSilence {
                 .toList();
         if (covered.size() < SCOPE_MIN_IDS) return NONE;
 
-        Run run = new Run(facts.asOfDay(), Math.floorDiv(facts.t0(), DAYS_PER_WEEK), firstHits(hits));
+        // A day folded after t0 was fixed can sit before it, so the weeks start at the earlier of the two.
+        int firstDay = Math.min(facts.t0(), series.t0Id());
+        Run run = new Run(facts.asOfDay(), Math.floorDiv(firstDay, DAYS_PER_WEEK), firstHits(hits));
         for (int u : covered) run.add(u, series.byId().get(u).days());
         List<ScopeIds> scopes = scopes(identity, covered);
 

@@ -4,6 +4,7 @@ package ai.tessary.endusers.read;
 import ai.tessary.cases.CaseRepository;
 import ai.tessary.cases.CaseRow;
 import ai.tessary.endusers.facts.EndUserKeys;
+import ai.tessary.endusers.facts.EndUserProjectRepository;
 import ai.tessary.endusers.hits.HitRules;
 import ai.tessary.endusers.hits.IssueLineages;
 import ai.tessary.endusers.hits.IssueLineages.IssueLineage;
@@ -94,6 +95,7 @@ public class EndUserReadService {
     private final EndUserListRepository ids;
     private final CaseHitRepository caseHits;
     private final EndUserEraseRepository eraser;
+    private final EndUserProjectRepository projects;
     private final CaseRepository cases;
     private final IssueLineages lineages;
     private final HitRules rules;
@@ -107,11 +109,23 @@ public class EndUserReadService {
             EndUserListRepository ids,
             CaseHitRepository caseHits,
             EndUserEraseRepository eraser,
+            EndUserProjectRepository projects,
             CaseRepository cases,
             IssueLineages lineages,
             HitRules rules,
             PlatformTransactionManager transactions) {
-        this(snapshots, issues, ids, caseHits, eraser, cases, lineages, rules, transactions, Clock.systemUTC());
+        this(
+                snapshots,
+                issues,
+                ids,
+                caseHits,
+                eraser,
+                projects,
+                cases,
+                lineages,
+                rules,
+                transactions,
+                Clock.systemUTC());
     }
 
     EndUserReadService(
@@ -120,6 +134,7 @@ public class EndUserReadService {
             EndUserListRepository ids,
             CaseHitRepository caseHits,
             EndUserEraseRepository eraser,
+            EndUserProjectRepository projects,
             CaseRepository cases,
             IssueLineages lineages,
             HitRules rules,
@@ -130,6 +145,7 @@ public class EndUserReadService {
         this.ids = ids;
         this.caseHits = caseHits;
         this.eraser = eraser;
+        this.projects = projects;
         this.cases = cases;
         this.lineages = lineages;
         this.rules = rules;
@@ -363,9 +379,9 @@ public class EndUserReadService {
         if (EndUserKeys.normalise(userId) == null) {
             throw new TessaryException(CommonError.INVALID_PARAMETER, "user_id");
         }
-        Erased erased = eraser.salt(projectId)
-                .map(salt -> transaction.execute(tx -> eraser.erase(projectId, EndUserKeys.userKey(salt, userId))))
-                .orElse(new Erased(0, 0, 0, 0, 0));
+        byte[] salt = projects.salt(projectId);
+        Erased erased = Objects.requireNonNull(
+                transaction.execute(tx -> eraser.erase(projectId, EndUserKeys.userKey(salt, userId))));
         StructuredLog.info(log, Markers.OPS, "endusers.erase")
                 .message("erased %d rows of one user ID", erased.total())
                 .field("project", projectId)

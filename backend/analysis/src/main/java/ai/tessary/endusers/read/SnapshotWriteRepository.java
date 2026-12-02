@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package ai.tessary.endusers.read;
 
+import ai.tessary.endusers.facts.EndUserErasedRepository;
 import ai.tessary.endusers.judge.model.IssueResult.CurvePoint;
 import ai.tessary.endusers.judge.model.StateResult.Banner;
 import ai.tessary.endusers.judge.model.StateResult.LimitLine;
@@ -19,8 +20,10 @@ import ai.tessary.endusers.model.UserIdState;
 import ai.tessary.endusers.model.Verdict;
 import ai.tessary.endusers.model.WireCode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -32,19 +35,25 @@ import org.springframework.stereotype.Repository;
  * The judge run's write of the read model: the snapshot of the day, and in place of the last run's rows the issues,
  * their hit user IDs, the user IDs' states and the shared-silence events. Codes are written in their wire form and
  * jsonb as the records the readers read, so a key matches by construction. The caller holds one transaction around
- * {@link #write}: a reader sees the last run or this one, never a mix.
+ * {@link #write}: a reader sees the last run or this one, never a mix. A hit user ID erased since the facts were read is
+ * not written.
  */
 @Repository
 public class SnapshotWriteRepository {
 
+    private static final HexFormat HEX = HexFormat.of();
+
     private final JdbcClient jdbc;
     private final NamedParameterJdbcTemplate named;
     private final ObjectMapper mapper;
+    private final EndUserErasedRepository erased;
 
-    public SnapshotWriteRepository(JdbcClient jdbc, NamedParameterJdbcTemplate named, ObjectMapper mapper) {
+    public SnapshotWriteRepository(
+            JdbcClient jdbc, NamedParameterJdbcTemplate named, ObjectMapper mapper, EndUserErasedRepository erased) {
         this.jdbc = jdbc;
         this.named = named;
         this.mapper = mapper;
+        this.erased = erased;
     }
 
     /** One {@code end_user_snapshot} row. Null means not computed. */
@@ -118,6 +127,11 @@ public class SnapshotWriteRepository {
 
     /** @return the rows of this run written */
     public long write(String projectId, Run run) {
+        erased.holdForWrite(projectId);
+        Set<String> gone = erased.keys(projectId);
+        List<IssueHit> issueHits = run.issueHits().stream()
+                .filter(h -> !gone.contains(HEX.formatHex(h.userKey())))
+                .toList();
         Snapshot s = run.snapshot();
         jdbc.sql("""
                 INSERT INTO end_user_snapshot (project_id, day, logic_version, page_state, page_state_reason,
@@ -187,7 +201,7 @@ public class SnapshotWriteRepository {
                 INSERT INTO end_user_issue_hit (project_id, lineage_key, user_key, first_hit_day, in_estimate)
                 VALUES (:pid, :lineage, :key, :day, :inEstimate)
                 """,
-                run.issueHits().stream()
+                issueHits.stream()
                         .map(h -> new MapSqlParameterSource()
                                 .addValue("pid", projectId)
                                 .addValue("lineage", h.lineageKey())
@@ -240,7 +254,7 @@ public class SnapshotWriteRepository {
                         .toList());
         return 1L
                 + run.issues().size()
-                + run.issueHits().size()
+                + issueHits.size()
                 + run.states().size()
                 + run.silence().size();
     }

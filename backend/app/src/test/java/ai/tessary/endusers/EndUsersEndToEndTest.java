@@ -244,6 +244,58 @@ record EndUsersEndToEndTest(
                                 .usersHit()));
     }
 
+    /**
+     * Z5b. Erasing one of the 5 hit user IDs, then a new trace of that ID and both jobs again: the fold reads its new
+     * trace and the reconcile reads its evidence on the kept traces. The bug: the erasure deletes only derived rows, so
+     * the next run writes the ID's text, days and hits back from the traces still kept.
+     */
+    @Test
+    void z5b_erase_sticks_whenTheJobsReadTheIdsTracesAgain() {
+        Setup s = TenantFixture.bootstrap(tenants, "eu-e2e-erase-sticks");
+        String pid = s.project().id();
+        int d = jobDay();
+        seedToolErrorCase(pid, d);
+        hourly(pid, d);
+        daily(pid, d);
+        int foldedIds = rows(pid, "end_user");
+        controller.erase(owner(s), org(s), proj(s), new EndUserEraseRequest(userId(1)));
+        trace(pid, "t-c-1", userId(1), d - 2, 10);
+
+        hourly(pid, d);
+        daily(pid, d);
+
+        byte[] key = EndUserKeys.userKey(
+                jdbc.sql("SELECT salt FROM end_user_project WHERE project_id = :pid")
+                        .param("pid", pid)
+                        .query(byte[].class)
+                        .single(),
+                userId(1));
+        Map<String, Integer> left = new TreeMap<>();
+        for (String table :
+                List.of("end_user", "end_user_day", "end_user_hit", "end_user_issue_hit", "end_user_erased")) {
+            left.put(
+                    table,
+                    jdbc.sql("SELECT count(*) FROM " + table + " WHERE project_id = :pid AND user_key = :key")
+                            .param("pid", pid)
+                            .param("key", key)
+                            .query(Integer.class)
+                            .single());
+        }
+        EndUserCaseBlock block = data(controller.caseBlock(owner(s), org(s), proj(s), CASE_REF));
+        assertAll(
+                () -> assertEquals(
+                        Map.of(
+                                "end_user", 0,
+                                "end_user_day", 0,
+                                "end_user_hit", 0,
+                                "end_user_issue_hit", 0,
+                                "end_user_erased", 1),
+                        left,
+                        "only the tombstone holds the key"),
+                () -> assertEquals(foldedIds - 1, rows(pid, "end_user"), "every other ID is kept"),
+                () -> assertEquals(4, block.usersHit()));
+    }
+
     /** Z6. Deleting the project after both jobs ran. The bug: an end-user table keeps rows of a deleted project. */
     @Test
     void z6_projectDelete_leavesNoEndUserRows() {

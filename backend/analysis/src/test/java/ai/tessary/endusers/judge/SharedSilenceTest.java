@@ -151,6 +151,20 @@ class SharedSilenceTest {
                 () -> assertEquals(72, even.endDay(), "72.5 rounds half to even"));
     }
 
+    /**
+     * The bug: a day folded after the stored history start was fixed lies before it, so an ID's week counts index
+     * before the first week and the judge throws on every run until those days age out.
+     */
+    @Test
+    void seriesDaysBeforeTheStoredT0_countFromTheFirstSeriesDay() {
+        SilenceResult fromSeriesStart = waveOf40(83).find();
+        SilenceResult storedLater = waveOf40(83).t0(35).find();
+
+        assertAll(
+                () -> assertEquals(1, fromSeriesStart.events().size(), "the probe has an event to keep"),
+                () -> assertEquals(fromSeriesStart, storedLater, "the weeks start at the first series day, 0"));
+    }
+
     @Test
     void panel_isRebuiltEachWeek_andLeavesOutIdLossAndIdChangeIds() {
         Scenario s = new Scenario(111);
@@ -334,6 +348,7 @@ class SharedSilenceTest {
         private RouteClass otherClass = RouteClass.S;
         private boolean lenient;
         private PageState page = PageState.OK;
+        private int t0;
 
         Scenario(int asOfDay) {
             this.asOfDay = asOfDay;
@@ -384,6 +399,11 @@ class SharedSilenceTest {
             return this;
         }
 
+        Scenario t0(int day) {
+            t0 = day;
+            return this;
+        }
+
         SilenceResult find() {
             return SharedSilence.find(facts(), series(), identity(), channel(), hitSet(), pageState());
         }
@@ -417,7 +437,7 @@ class SharedSilenceTest {
             RouteClass paced = RouteClass.A;
             return new Facts(
                     asOfDay,
-                    0,
+                    t0,
                     null,
                     ids,
                     idDays,

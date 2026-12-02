@@ -92,7 +92,7 @@ Banners name facts that change how to read the numbers: traffic that started arr
 
 Tessary keeps a salted hash of each user ID with daily counts for 400 days. The readable user ID is deleted with its last trace.
 
-The hash uses a random salt for each project, so a user ID cannot be checked against the stored facts without access to the database. The daily counts are what the page needs to judge returns after your traces age out. A row whose user ID is no longer kept reads "ID text no longer kept". Self-hosted, when you keep traces for longer than 400 days, or forever, the hashed counts are kept as long as the traces. No log line carries a user ID or its hash.
+The hash uses a random salt for each project, so a user ID cannot be checked against the stored facts without access to the database. An organization admin can erase one user ID through the API. Erasing deletes the ID's readable text, its daily counts and its issue hits, and keeps only its hash so that Tessary never counts it again. The ID's traces are not deleted: they stay until your trace retention deletes them. The daily counts are what the page needs to judge returns after your traces age out. A row whose user ID is no longer kept reads "ID text no longer kept". Self-hosted, when you keep traces for longer than 400 days, or forever, the hashed counts are kept as long as the traces. No log line carries a user ID or its hash.
 
 ## Read next
 

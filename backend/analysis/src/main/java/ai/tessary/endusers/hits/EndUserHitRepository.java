@@ -4,6 +4,7 @@ package ai.tessary.endusers.hits;
 import ai.tessary.classifier.catalog.BuiltInDetector;
 import ai.tessary.classifier.finding.FindingEvidenceRow.Role;
 import ai.tessary.classifier.worker.ClassifierArming;
+import ai.tessary.endusers.facts.EndUserErasedRepository;
 import ai.tessary.open.errors.CommonError;
 import ai.tessary.open.errors.TessaryException;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -19,6 +20,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -28,7 +30,7 @@ import org.springframework.stereotype.Repository;
 
 /**
  * Reads the refs each finding hit and writes {@code end_user_hit} and {@code end_user_hit_summary}. A ref resolves to
- * {@code COALESCE(span.user_id, trace.user_id)}, the route of its trace (trace name, call site) and the UTC day of the
+ * the span's user ID, or the trace's when the span's is missing or blank, the route of its trace (trace name, call site) and the UTC day of the
  * trace start. User keys are lower-case hex.
  */
 @Repository
@@ -49,11 +51,14 @@ public class EndUserHitRepository {
     private final JdbcClient jdbc;
     private final NamedParameterJdbcTemplate named;
     private final ObjectMapper mapper;
+    private final EndUserErasedRepository erased;
 
-    public EndUserHitRepository(JdbcClient jdbc, NamedParameterJdbcTemplate named, ObjectMapper mapper) {
+    public EndUserHitRepository(
+            JdbcClient jdbc, NamedParameterJdbcTemplate named, ObjectMapper mapper, EndUserErasedRepository erased) {
         this.jdbc = jdbc;
         this.named = named;
         this.mapper = mapper;
+        this.erased = erased;
     }
 
     public record Finding(String id, String classifierKey, String causeKind, boolean faceted, String subjectId) {
@@ -291,9 +296,13 @@ public class EndUserHitRepository {
 
     /**
      * Replaces the finding's rows on days from {@code oldestLiveDay} on (every day when null) with {@code rows}. Rows on
-     * older days stay: their traces are partly or wholly deleted, so their evidence can no longer be read in full.
+     * older days stay as stored: their traces are partly or wholly deleted, so their evidence can no longer be read in
+     * full, and a row of {@code rows} on such a day is written only when none is stored. A row of an erased key is not
+     * written.
      */
     public void replace(String projectId, String findingId, @Nullable Integer oldestLiveDay, List<HitRow> rows) {
+        erased.holdForWrite(projectId);
+        Set<String> gone = erased.keys(projectId);
         jdbc.sql("""
                 DELETE FROM end_user_hit
                  WHERE project_id = :pid AND finding_id = :fid
@@ -308,10 +317,10 @@ public class EndUserHitRepository {
                 INSERT INTO end_user_hit (project_id, finding_id, role, user_key, day, route_no, refs, source,
                                           session_routes)
                 VALUES (:pid, :fid, :role, :key, :day, :route, :refs, :source, CAST(:sessions AS jsonb))
-                ON CONFLICT (project_id, finding_id, role, user_key, day, route_no)
-                DO UPDATE SET refs = EXCLUDED.refs, source = EXCLUDED.source, session_routes = EXCLUDED.session_routes
+                ON CONFLICT (project_id, finding_id, role, user_key, day, route_no) DO NOTHING
                 """,
                 rows.stream()
+                        .filter(row -> !gone.contains(row.userKey()))
                         .map(row -> new MapSqlParameterSource()
                                 .addValue("pid", projectId)
                                 .addValue("fid", findingId)
@@ -382,7 +391,8 @@ public class EndUserHitRepository {
     }
 
     private static String grouped(String role) {
-        return "SELECT " + role + " AS role, COALESCE(s.user_id, t.user_id) AS user_id, t.name AS trace_name,"
+        return "SELECT " + role
+                + " AS role, COALESCE(NULLIF(btrim(s.user_id), ''), t.user_id) AS user_id, t.name AS trace_name,"
                 + " t.call_site_id, " + DAY + " AS day, COUNT(*)::int AS refs";
     }
 

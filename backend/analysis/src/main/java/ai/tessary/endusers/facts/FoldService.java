@@ -123,7 +123,7 @@ public class FoldService {
                     .durationMs(dayBegan)
                     .log();
         }
-        if (firstWithTraces != null) projects.fixHistoryStartDay(projectId, firstWithTraces);
+        if (firstWithTraces != null) projects.lowerHistoryStartDay(projectId, firstWithTraces);
         projects.setFoldWatermarks(projectId, runStart, runStart);
 
         FoldResult result = new FoldResult(days.size(), traceCount, idDays, edges, users, gaps.size(), outages);

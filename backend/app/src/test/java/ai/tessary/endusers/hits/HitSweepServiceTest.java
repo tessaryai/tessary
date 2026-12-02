@@ -238,13 +238,58 @@ record HitSweepServiceTest(
                 () -> assertEquals(List.of("1|0|0|true|tool_error"), summary(pid, "f-reconcile")));
     }
 
+    /** The bug: a span with a blank user ID hides its trace's, so the hit counts as one with no user ID. */
+    @Test
+    void spanRef_withABlankUserId_resolvesToTheTraceUserId() {
+        String pid = project("hits-blank-span-user");
+        HitSeeds seed = new HitSeeds(jdbc, pid);
+        seed.tracedSpan("t1", "s1", "user-1", "cs-a", at(TODAY - 1, 10), at(TODAY - 1, 10), "answer");
+        seed.spanUser("t1", "s1", "  ");
+        seed.finding("f-blank", "tool_error", "{\"cause_kind\":\"rate_shift\"}");
+        seed.evidence("f-blank", "witness", "t1", "s1", CREATED);
+
+        sweep(pid, NOW);
+
+        assertEquals(List.of("1|0|0|true|tool_error"), summary(pid, "f-blank"), "one ref, none without a user ID");
+    }
+
+    /**
+     * The bug: a rebuild after retention deleted part of an edge day's traces overwrites that day's stored count with
+     * the partial one it can still read.
+     */
+    @Test
+    void rebuild_keepsTheStoredRowsOfADayPastTheLiveDays() {
+        String pid = project("hits-edge-day");
+        HitSeeds seed = new HitSeeds(jdbc, pid);
+        jdbc.sql("""
+                INSERT INTO retention_policy (id, project_id, data_class, ttl_days, created_at)
+                VALUES (:id, :pid, 'traces', 30, '2026-01-01T00:00:00Z')
+                """).param("id", "rp-" + pid).param("pid", pid).update();
+        seed.trace("t1", null, "edge-user", at(TODAY - 29, 10));
+        seed.trace("t2", null, "edge-user", at(TODAY - 29, 20));
+        seed.finding("f-edge", "tool_error", "{\"cause_kind\":\"rate_shift\"}");
+        seed.evidence("f-edge", "witness", "t1", null, CREATED);
+        seed.evidence("f-edge", "witness", "t2", null, CREATED);
+        sweep(pid, NOW);
+        jdbc.sql("DELETE FROM trace WHERE project_id = :pid AND id = 't1'")
+                .param("pid", pid)
+                .update();
+
+        service(NOW.plus(Duration.ofHours(1))).reconcile(pid);
+
+        assertEquals(
+                List.of("witness|" + key(pid, "edge-user") + "|" + (TODAY - 29) + "|1|2"),
+                rows(pid),
+                "the live days start at TODAY - 28, so the two refs read while both traces lived stay");
+    }
+
     @Test
     void unknownDetectorKind_usesDefaultRule_andIsNotComplete() {
         String pid = project("hits-unknown-kind");
         HitSeeds seed = new HitSeeds(jdbc, pid);
         for (int i = 0; i < 7; i++) seed.trace("t" + i, null, "user-" + i, at(TODAY - 1, i));
-        seed.finding("f-witness", "paid_custom_rate", "{\"cause_kind\":\"custom_rate\"}");
-        seed.finding("f-member", "paid_custom_rate", "{\"cause_kind\":\"custom_rate\"}");
+        seed.finding("f-witness", "other_build_rate", "{\"cause_kind\":\"other_build_rate\"}");
+        seed.finding("f-member", "other_build_rate", "{\"cause_kind\":\"other_build_rate\"}");
         for (int i = 0; i < 5; i++) seed.evidence("f-witness", "member", "t" + i, null, CREATED);
         for (int i = 0; i < 2; i++) seed.evidence("f-witness", "witness", "t" + i, null, CREATED);
         for (int i = 0; i < 4; i++) seed.evidence("f-member", "member", "t" + i, null, CREATED);
