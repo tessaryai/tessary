@@ -38,6 +38,10 @@ done
 DENYLIST="$ROOT/scripts/lib/open-artifact-denylist.txt"
 WALKER="$ROOT/scripts/lib/open-artifact-contents.py"
 OPEN_MODULES="$(sed -n 's|.*<module>\(.*\)</module>.*|\1|p' backend/pom.xml | grep -v '^test-support$' | tr '\n' ',' | sed 's/,$//')"
+# The Apache-2.0 Java SDK (github.com/tessaryai/tessary-java) is a Maven Central dependency, not a
+# reactor module, but its jars carry ai/tessary/ classes too. Name its artifacts so they pass; the
+# deny-list rules still read every entry in them.
+OPEN_MODULES="$OPEN_MODULES,tessary-sdk,tessary-spring-boot-autoconfigure,tessary-spring-ai,tessary-langchain4j"
 
 if [ -z "${PNPM_VERSION:-}" ]; then
     PNPM_VERSION="$(sed -n 's/^  PNPM_VERSION: "\(.*\)"$/\1/p' "$ROOT/Taskfile.yml" | head -1)"
