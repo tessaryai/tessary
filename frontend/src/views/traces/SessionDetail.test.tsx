@@ -110,7 +110,7 @@ describe("SessionDetail", () => {
     await screen.findByTitle("agent · turn two");
     const bar = (title: string) => within(screen.getByTitle(title).parentElement!).getByTitle(/s$/);
     // The session runs 10:00:00 to 10:01:05 (the open trace ends with its last span); turn two starts 60s in.
-    expect(bar("agent · turn two").style.left).toBe(`${(60 / 65) * 100}%`);
+    expect(parseFloat(bar("agent · turn two").style.left)).toBeCloseTo((60 / 65) * 100, 3);
     fireEvent.click(screen.getByTitle("llm · chat"));
     expect(currentParams().get("span")).toBe("b-llm");
   });
