@@ -46,6 +46,10 @@ check, so a key that may not read learns nothing about the org. On the Prompts p
 `@RequiresCapability` interceptor runs first, so a wrong-scope key there can learn that prompt management is
 off (403 `CAPABILITY.DISABLED`) and nothing more. `KeyScope` itself is unchanged.
 
+The Users view reads (`/api/.../end-users/**`) check the scope the same way, because they list user IDs:
+a bearer read needs a query or admin key, else 403 `END_USER.WRONG_KEY_SCOPE`. Its erasure takes no key at
+all (403 `END_USER.ERASE_NEEDS_SESSION`).
+
 MCP token UI (`McpTokenController`) and the plugin device-link handshake mint **admin**-scoped
 keys via `ApiKeyService.issue(...)`. So do the three agent lanes, one short-lived key per run, revoked
 in a `finally`: `rca-<job id>` (`AgenticRcaEngine`, issued to the person who pressed Run RCA, or to the org's earliest owner when Automatic RCA started the run),

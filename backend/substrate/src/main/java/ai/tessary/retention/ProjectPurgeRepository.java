@@ -26,6 +26,13 @@ public class ProjectPurgeRepository {
             "media_object",
             "agent_run_step",
             "agent_run",
+            "end_user_day",
+            "end_user_day_null",
+            "end_user_hit",
+            "end_user_issue_hit",
+            "end_user_alias_edge",
+            "end_user_erased",
+            "end_user",
             "job");
 
     private final JdbcClient jdbc;
