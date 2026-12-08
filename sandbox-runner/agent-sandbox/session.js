@@ -16,6 +16,9 @@ const {
   splitModel,
   usageOf,
   sumUsage,
+  toTurns,
+  partsOf,
+  textOf,
   scrubToken,
   basePermission,
   customAgent,
@@ -147,6 +150,20 @@ function toolEndOf(part) {
     duration_ms: settled && Number.isFinite(time.end) && Number.isFinite(time.start) ? time.end - time.start : 0,
     ok,
   };
+}
+
+/**
+ * Each model call of a reply, in the shape the one-shot lanes return them, so the backend records one
+ * LLM-call span per turn. `start_ms` is when the reply's message was taken, the turns' `ts` offsets
+ * count from it. Scrubbed like every summary: a tool result can echo a credential.
+ */
+function turnsOf(messages, spoken, parents) {
+  const asked = messages.find((m) => m && m.info && m.info.role === 'user' && parents.has(m.info.id));
+  const turns = JSON.parse(scrubToken(JSON.stringify(toTurns(spoken, asked ? textOf(partsOf(asked)) : ''))));
+  const created = [asked, ...spoken]
+    .map((m) => Number(m && m.info && m.info.time && m.info.time.created))
+    .filter((t) => Number.isFinite(t) && t > 0);
+  return { turns, start_ms: created.length ? Math.min(...created) : 0 };
 }
 
 /** Every event of the session, in emit order, as NDJSON lines; a reader starts at any index. */
@@ -350,9 +367,10 @@ function createReplyTracker({ log, serverNames, steps, maxToolCalls, beforeEnd =
       if (refusal) log.emit('error', { kind: refusal.kind, detail: providerDetail(refusal) });
       beforeEnd();
       const usage = sumUsage(own.map((m) => ({ usage: usageOf(m.info) })));
-      const stepsTaken = own.filter((m) => !m.info.summary).length;
+      const spoken = own.filter((m) => !m.info.summary);
+      const stepsTaken = spoken.length;
       const reason = reply.limitHit ? 'limit' : reply.abortRequested ? 'aborted' : stepsTaken >= steps ? 'limit' : 'done';
-      log.emit('message_end', { usage, reason });
+      log.emit('message_end', { usage, reason, ...turnsOf(messages, spoken, reply.parents) });
       reply = null;
     },
   };

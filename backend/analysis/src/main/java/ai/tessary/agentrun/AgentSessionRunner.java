@@ -14,6 +14,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.api.trace.Tracer;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
@@ -78,17 +81,28 @@ public class AgentSessionRunner {
     private final ObjectMapper mapper;
     private final Clock clock;
     private final Deadlines deadlines;
+    private final Tracer tracer;
 
     @Autowired
-    public AgentSessionRunner(AgentSessionClient client, ObjectMapper mapper) {
-        this(client, mapper, Clock.systemUTC(), Deadlines.VIRTUAL);
+    public AgentSessionRunner(AgentSessionClient client, ObjectMapper mapper, OpenTelemetry openTelemetry) {
+        this(client, mapper, Clock.systemUTC(), Deadlines.VIRTUAL, openTelemetry);
     }
 
     public AgentSessionRunner(AgentSessionClient client, ObjectMapper mapper, Clock clock, Deadlines deadlines) {
+        this(client, mapper, clock, deadlines, OpenTelemetry.noop());
+    }
+
+    public AgentSessionRunner(
+            AgentSessionClient client,
+            ObjectMapper mapper,
+            Clock clock,
+            Deadlines deadlines,
+            OpenTelemetry openTelemetry) {
         this.client = client;
         this.mapper = mapper;
         this.clock = clock;
         this.deadlines = deadlines;
+        this.tracer = openTelemetry.getTracer("ai.tessary.agentrun");
     }
 
     /**
@@ -305,6 +319,7 @@ public class AgentSessionRunner {
         private SessionEvent.@Nullable Failure providerFailure;
         private @Nullable String failureKind;
         private SessionEvent.@Nullable Patch patch;
+        private Instant sentAt = began;
 
         Run(Task task, StepSink sink, Watch watch) {
             this.task = task;
@@ -375,6 +390,7 @@ public class AgentSessionRunner {
         }
 
         private void send(String id, String message) {
+            sentAt = clock.instant();
             text.setLength(0);
             endReason = null;
             providerFailure = null;
@@ -472,6 +488,7 @@ public class AgentSessionRunner {
                     replies++;
                     endReason = end.reason();
                     add(end.usage());
+                    recordTurns(end);
                     if (watch.timedOut.get()) throw timedOut();
                     return true;
                 }
@@ -510,6 +527,16 @@ public class AgentSessionRunner {
                 case FIX -> "Writing the fix";
                 default -> "Writing the ruling";
             };
+        }
+
+        /**
+         * One LLM-call span per model call of the reply, under the caller's agent span, where the Tessary SDK puts the
+         * call site. Without an agent span (the fix lane starts none) nothing is recorded: the turns would each be a
+         * trace of their own.
+         */
+        private void recordTurns(SessionEvent.MessageEnd end) {
+            if (!Span.current().getSpanContext().isValid()) return;
+            AgentSpanTelemetry.recordTurns(tracer, end.turns(), end.startMs(), sentAt);
         }
 
         private void add(AgentSpanTelemetry.AgentUsage u) {

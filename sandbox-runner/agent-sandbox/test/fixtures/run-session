@@ -85,8 +85,12 @@ async function startSession({ input = {}, script = { replies: [] }, env = {}, se
   }
 
   /** Events from `from` on, read until `count` events of `untilType` arrived, or the 5 s deadline. */
-  async function readEvents(from, untilType, count = 1) {
-    return collect(from, (events) => events.filter((e) => e.type === untilType).length >= count, DEADLINE_MS, true);
+  /**
+   * message_end's per-turn `turns` and `start_ms` are left out unless `turns` is asked for, so the event
+   * assertions stay on the protocol and only the turn tests read the turns.
+   */
+  async function readEvents(from, untilType, count = 1, { turns = false } = {}) {
+    return collect(from, (events) => events.filter((e) => e.type === untilType).length >= count, DEADLINE_MS, true, turns);
   }
 
   /** Whatever events arrive from `from` within `ms`, plus whether the response ended by itself. */
@@ -94,7 +98,7 @@ async function startSession({ input = {}, script = { replies: [] }, env = {}, se
     return collect(from, () => false, ms, false);
   }
 
-  async function collect(from, done, ms, failOnDeadline) {
+  async function collect(from, done, ms, failOnDeadline, turns = false) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), ms);
     const events = [];
@@ -110,7 +114,13 @@ async function startSession({ input = {}, script = { replies: [] }, env = {}, se
         while ((nl = buffer.indexOf('\n')) >= 0) {
           const line = buffer.slice(0, nl);
           buffer = buffer.slice(nl + 1);
-          if (line) events.push(JSON.parse(line));
+          if (!line) continue;
+          const event = JSON.parse(line);
+          if (!turns && event.type === 'message_end' && event.data) {
+            delete event.data.turns;
+            delete event.data.start_ms;
+          }
+          events.push(event);
         }
         if (done(events)) return events;
       }

@@ -109,6 +109,31 @@ function filesUnder(dir) {
   );
 }
 
+test('each message_end carries its reply\'s model calls as turns, the shape the one-shot lanes return (an RCA trace with no LLM-call span)', async (t) => {
+  const { session } = await readySession(t);
+  await send(session, 'find the angry traces');
+  await session.readEvents(0, 'message_end', 1);
+  await send(session, 'now the widget');
+  const ends = (await session.readEvents(0, 'message_end', 2, { turns: true })).filter((e) => e.type === 'message_end');
+
+  const brief = (turn) => ({ model: turn.model, usage: turn.usage, tools: turn.tools, text: turn.text, input: turn.input });
+  const used = (input, output, cacheRead, cacheWrite, cost) => ({
+    input_tokens: input, output_tokens: output, cache_read_input_tokens: cacheRead, cache_creation_input_tokens: cacheWrite, cost_usd: cost,
+  });
+  assert.deepEqual(ends[0].data.turns.map(brief), [
+    { model: 'fake/model', usage: used(100, 20, 50, 10, 0.25), tools: ['alpha_list_traces'], text: 'Looking.', input: 'find the angry traces' },
+    { model: 'fake/model', usage: used(130, 40, 60, 0, 0.5), tools: [], text: 'Found 3.', input: '{"count":3,"file":"checks/mcp/001-list_traces.json"}' },
+  ]);
+  assert.deepEqual(ends[1].data.turns.map((turn) => turn.tools), [['beta_get_thing'], []]);
+  assert.equal(ends[1].data.turns[0].input, 'now the widget');
+  for (const end of ends) {
+    assert.ok(end.data.start_ms > 0, 'start_ms is the sandbox clock');
+    for (const turn of end.data.turns) assert.ok(turn.ts >= end.data.start_ms, 'a turn ends after its reply began');
+  }
+  const wire = JSON.stringify(ends);
+  assert.ok(!wire.includes(ALPHA_TOKEN) && !wire.includes(BETA_TOKEN), 'no MCP token rides on a turn');
+});
+
 test('two messages in a row each stream text, tool_start, tool_end and message_end in order', async (t) => {
   // Bug caught: the second message is refused, or its events interleave with the first.
   const { session } = await readySession(t);

@@ -147,7 +147,7 @@ with a wrong one: `401 { "kind": "unauthorized" }`. Another path or method: `404
 | `tool_start` | `{ call_id, server, tool, input_summary }` | Once per OpenCode call id, when the call is first seen running or done. `server` is the configured name, or `null` for OpenCode's own tools; `tool` has no server prefix. |
 | `tool_end` | `{ call_id, result_summary, bytes, duration_ms, ok }` | Once per call id, when the call completes (`ok: true`) or fails (`ok: false`). |
 | `patch` | `{ base_sha, files: [ { path, mode, content_base64 } \| { path, deleted: true } ], refused: [ { path, reason } ], over_limit }` | `fix` only, once per reply, just before its `message_end`. See [Patch](#patch). |
-| `message_end` | `{ usage: { input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens, cost_usd }, reason }` | Once per accepted message. `usage` sums every model step of the reply. |
+| `message_end` | `{ usage: { input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens, cost_usd }, reason, turns: [ { model, usage, tools, tool_calls, text, input, tool_results, ts } ], start_ms }` | Once per accepted message. `usage` sums every model step of the reply. `turns` is each model step of it, compaction summaries left out, in the `run` lane's turn shape and scrubbed like the summaries; `start_ms` is the sandbox clock when the message was taken, which each turn's `ts` (the step's end) counts from. The backend records one LLM-call span per turn under the RCA or triage agent span. |
 | `error` | `{ kind, detail }` | See the kinds below. |
 | `closed` | `{ reason: "failed" }` | Only after a start failure or an OpenCode exit. `idle` and `stopped` are the launcher's. |
 
