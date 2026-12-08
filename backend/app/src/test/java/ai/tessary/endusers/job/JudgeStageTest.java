@@ -21,10 +21,13 @@ import ai.tessary.endusers.judge.model.Facts.IdInfo;
 import ai.tessary.endusers.judge.model.Facts.IssueInput;
 import ai.tessary.endusers.judge.model.Facts.NullDay;
 import ai.tessary.endusers.judge.model.Guards;
+import ai.tessary.endusers.judge.model.Scope;
+import ai.tessary.endusers.judge.model.SilenceResult;
 import ai.tessary.endusers.judge.model.StateResult.Banner;
 import ai.tessary.endusers.model.BannerCode;
 import ai.tessary.endusers.model.PageState;
 import ai.tessary.endusers.model.PageStateReason;
+import ai.tessary.endusers.model.ScopeKind;
 import ai.tessary.endusers.model.SilenceState;
 import ai.tessary.endusers.read.IssueDiagnostics;
 import ai.tessary.endusers.read.SnapshotReadRepository;
@@ -243,6 +246,51 @@ record JudgeStageTest(
                                 """)),
                 () -> assertEquals(
                         List.of(PageState.TOO_EARLY), projects.state(s.pid()).pageStateMemory()));
+    }
+
+    /**
+     * A shared silence takes 20 regular IDs and weeks of history aligned to {@code day / 7}, so whether a fixture
+     * judged on today's date produces one depends on the weekday. The mapping to the stored row is pinned here instead:
+     * the app scope is its kind alone, a group scope is {@code kind:group}, and the panel's member list becomes its
+     * size.
+     */
+    @Test
+    void silence_storesEachEventWithItsScopeAsKindOrKindColonGroup() {
+        SilenceResult judged = new SilenceResult(
+                List.of(
+                        new SilenceResult.SilenceEvent(
+                                new Scope(ScopeKind.APP, null),
+                                D - 14,
+                                D - 6,
+                                SilenceState.PROVEN_BREAK,
+                                false,
+                                40,
+                                0.5,
+                                0.1,
+                                0.8,
+                                0.7,
+                                List.of(1, 2, 3),
+                                D - 6),
+                        new SilenceResult.SilenceEvent(
+                                new Scope(ScopeKind.SHAPE, "A"),
+                                D - 7,
+                                null,
+                                SilenceState.OPEN,
+                                true,
+                                25,
+                                0.4,
+                                0.2,
+                                0.6,
+                                0.5,
+                                List.of(4, 5),
+                                D)),
+                Map.of());
+
+        assertEquals(
+                List.of(
+                        new SilenceEvent("app", D - 14, D - 6, SilenceState.PROVEN_BREAK, 3, 0.5, 0.1, 0.8),
+                        new SilenceEvent("shape:A", D - 7, null, SilenceState.OPEN, 2, 0.4, 0.2, 0.6)),
+                JudgeStage.silence(judged));
     }
 
     @Test
