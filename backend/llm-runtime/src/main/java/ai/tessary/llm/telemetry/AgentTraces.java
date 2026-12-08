@@ -3,8 +3,10 @@ package ai.tessary.llm.telemetry;
 
 import ai.tessary.TessaryContext;
 import com.google.errorprone.annotations.MustBeClosed;
+import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanBuilder;
+import io.opentelemetry.api.trace.SpanContext;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.Scope;
 import java.util.Objects;
@@ -49,6 +51,27 @@ public class AgentTraces {
         Span span = root.setParent(parent).startSpan();
         return new Trace(span, parent.with(span));
     }
+
+    /**
+     * {@link #start}, for a multi-turn agent whose run is a session of its own, keyed by its trace id: the root span
+     * carries {@code session.id}, and the SDK puts it on every span started inside {@link Trace#makeCurrent()}. A
+     * session-level classifier (SOP checks) then reads the run's turns as one conversation.
+     */
+    public Trace startSession(SpanBuilder root, @Nullable String projectId, String callSite) {
+        Context parent = newTrace(projectId, callSite);
+        Span span = root.setParent(parent).startSpan();
+        SpanContext started = span.getSpanContext();
+        // No tracing (a no-op or test tracer): the run is no session, as with start.
+        if (started == null || !started.isValid()) return new Trace(span, parent.with(span));
+        String session = started.getTraceId();
+        span.setAttribute(SESSION_ID, session);
+        TessaryContext scope = TessaryContext.fromContext(parent).toBuilder()
+                .sessionId(session)
+                .build();
+        return new Trace(span, scope.storeInContext(parent).with(span));
+    }
+
+    private static final AttributeKey<String> SESSION_ID = AttributeKey.stringKey("session.id");
 
     /** A started agent trace: its root span, and the context (scope and span) to make current around the work. */
     public record Trace(Span span, Context context) {

@@ -98,6 +98,72 @@ class AgentTracesTest {
     }
 
     @Test
+    void aSessionRunIsASessionKeyedByItsTraceIdThatItsLlmCallsShareWithItsCallSiteAndExclusion() {
+        // Bug: an agent run's traces carried no session, so a session-level classifier (SOP checks) skipped them.
+        Map<String, TessaryContext> seen = new HashMap<>();
+        Map<String, String> sessionAttribute = new HashMap<>();
+        SdkTracerProvider provider = SdkTracerProvider.builder()
+                .addSpanProcessor(new SpanProcessor() {
+                    @Override
+                    public void onStart(Context parentContext, ReadWriteSpan span) {
+                        seen.put(span.getName(), TessaryContext.fromContext(parentContext));
+                    }
+
+                    @Override
+                    public boolean isStartRequired() {
+                        return true;
+                    }
+
+                    @Override
+                    public void onEnd(ReadableSpan span) {
+                        String session =
+                                span.getAttribute(io.opentelemetry.api.common.AttributeKey.stringKey("session.id"));
+                        if (session != null) sessionAttribute.put(span.getName(), session);
+                    }
+
+                    @Override
+                    public boolean isEndRequired() {
+                        return true;
+                    }
+
+                    @Override
+                    public CompletableResultCode shutdown() {
+                        return CompletableResultCode.ofSuccess();
+                    }
+                })
+                .build();
+        Tracer tracer = provider.get("ai.tessary.test");
+        AgentTraces traces = new AgentTraces(new SelfTelemetryProperties(SELF));
+
+        AgentTraces.Trace trace = traces.startSession(tracer.spanBuilder("invoke_agent"), SELF, "layer2-triage");
+        String traceId = trace.span().getSpanContext().getTraceId();
+        try (Scope ignored = trace.makeCurrent()) {
+            tracer.spanBuilder("agent.llm_request").startSpan().end();
+        } finally {
+            trace.span().end();
+        }
+        provider.close();
+
+        assertEquals(traceId, sessionAttribute.get("invoke_agent"), "the root span names its session");
+        TessaryContext turn = seen.get("agent.llm_request");
+        assertEquals(traceId, turn.sessionId(), "the SDK puts the session on every span inside the run");
+        assertEquals("layer2-triage", turn.callSite());
+        assertTrue(turn.isExcluded(), "the session leaves the self-telemetry exclusion as it was");
+        assertNull(seen.get("invoke_agent").sessionId(), "the root's own scope is the trace's, as with start");
+    }
+
+    @Test
+    void withNoTracingASessionRunIsNoSession() {
+        AgentTraces traces = AgentTraces.none();
+        Tracer noop = io.opentelemetry.api.OpenTelemetry.noop().getTracer("ai.tessary.test");
+
+        AgentTraces.Trace trace = traces.startSession(noop.spanBuilder("invoke_agent"), "proj", "rca");
+
+        assertNull(TessaryContext.fromContext(trace.context()).sessionId());
+        assertEquals("rca", TessaryContext.fromContext(trace.context()).callSite());
+    }
+
+    @Test
     void workOnTheSelfTelemetryProjectIsExcluded() {
         // Bug: the instance analyses the traces of its own analysis, which produces more traces, without end.
         AgentTraces traces = new AgentTraces(new SelfTelemetryProperties(" " + SELF + " "));
