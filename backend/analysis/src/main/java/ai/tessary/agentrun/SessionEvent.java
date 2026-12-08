@@ -77,8 +77,22 @@ public sealed interface SessionEvent {
      */
     record Refusal(String path, String reason) {}
 
-    /** The reply ended; its usage is what it spent. */
-    record MessageEnd(long seq, AgentSpanTelemetry.AgentUsage usage, EndReason reason) implements SessionEvent {}
+    /**
+     * The reply ended; its usage is what it spent. {@code turns} is each model call of the reply in the one-shot
+     * lanes' shape ({@link AgentSpanTelemetry#recordTurns}), null from a sandbox that predates it; {@code startMs} is
+     * the sandbox clock when the reply's message was taken, which the turns' {@code ts} count from.
+     */
+    record MessageEnd(
+            long seq,
+            AgentSpanTelemetry.AgentUsage usage,
+            EndReason reason,
+            @Nullable JsonNode turns,
+            long startMs) implements SessionEvent {
+
+        public MessageEnd(long seq, AgentSpanTelemetry.AgentUsage usage, EndReason reason) {
+            this(seq, usage, reason, null, 0L);
+        }
+    }
 
     /**
      * @param kind {@code start}, {@code agent}, {@code opencode_exit}, {@code patch} (a fix reply whose changes could
@@ -130,7 +144,13 @@ public sealed interface SessionEvent {
                                 number(type, data, "duration_ms"),
                                 flag(type, data, "ok"));
                     case "patch" -> patch(seq, type, data);
-                    case "message_end" -> new MessageEnd(seq, usage(mapper, type, data), endReason(type, data));
+                    case "message_end" ->
+                        new MessageEnd(
+                                seq,
+                                usage(mapper, type, data),
+                                endReason(type, data),
+                                data.path("turns").isArray() ? data.get("turns") : null,
+                                data.path("start_ms").asLong(0L));
                     case "error" -> new Failure(seq, text(type, data, "kind"), text(type, data, "detail"));
                     case "closed" -> new Closed(seq, closeReason(type, data));
                     default -> null;

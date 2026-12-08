@@ -950,6 +950,9 @@ module.exports = {
   failureEnvelope,
   quarantineRepo,
   sumUsage,
+  toTurns,
+  partsOf,
+  textOf,
   WORK,
   REPO,
 };
