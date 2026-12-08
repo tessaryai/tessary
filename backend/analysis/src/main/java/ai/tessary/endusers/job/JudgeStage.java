@@ -297,7 +297,8 @@ public class JudgeStage implements EndUsersStage {
                 stage);
     }
 
-    private static List<SilenceEvent> silence(SilenceResult silence) {
+    /** Each judged shared silence as it is stored, its scope written {@code kind} or {@code kind:group}. */
+    static List<SilenceEvent> silence(SilenceResult silence) {
         return silence.events().stream()
                 .map(e -> new SilenceEvent(
                         scope(e.scope()),
