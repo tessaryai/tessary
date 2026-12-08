@@ -90,8 +90,8 @@ public class E2bRcaSandbox implements RcaSandbox {
     @Override
     public SandboxRun run(SandboxRequest req) {
         RcaProperties.Agentic cfg = props.agentic();
-        AgentTraces.Trace trace =
-                traces.start(tracer.spanBuilder(OPERATION).setSpanKind(SpanKind.CLIENT), req.projectId(), OPERATION);
+        AgentTraces.Trace trace = traces.startSession(
+                tracer.spanBuilder(OPERATION).setSpanKind(SpanKind.CLIENT), req.projectId(), OPERATION);
         Span span = trace.span();
         try (var _ = trace.makeCurrent()) {
             span.setAttribute("langfuse.trace.name", "agentic-rca");

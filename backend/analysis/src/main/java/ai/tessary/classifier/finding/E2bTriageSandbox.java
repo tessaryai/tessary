@@ -87,8 +87,8 @@ public class E2bTriageSandbox implements TriageSandbox {
     @Override
     public Optional<SandboxRun> run(SandboxRequest req) {
         ObserverProperties.Agentic cfg = props.getAgentic();
-        AgentTraces.Trace trace =
-                traces.start(tracer.spanBuilder(OPERATION).setSpanKind(SpanKind.CLIENT), req.projectId(), OPERATION);
+        AgentTraces.Trace trace = traces.startSession(
+                tracer.spanBuilder(OPERATION).setSpanKind(SpanKind.CLIENT), req.projectId(), OPERATION);
         Span span = trace.span();
         try (var _ = trace.makeCurrent()) {
             span.setAttribute("langfuse.trace.name", OPERATION);

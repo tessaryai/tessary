@@ -110,7 +110,7 @@ public class E2bAgentRunSandbox implements AgentRunSandbox {
         if (launcherUrl.isBlank()) {
             throw new TessaryException(AgentRunError.LAUNCHER_MISCONFIGURED, NO_LAUNCHER);
         }
-        AgentTraces.Trace trace = traces.start(
+        AgentTraces.Trace trace = traces.startSession(
                 tracer.spanBuilder(OPERATION).setSpanKind(SpanKind.CLIENT),
                 req.projectId(),
                 OPERATION + "/" + req.lane());
