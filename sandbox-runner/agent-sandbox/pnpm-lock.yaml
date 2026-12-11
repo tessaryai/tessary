@@ -15,8 +15,8 @@ importers:
         specifier: ^2.67.1
         version: 2.67.1
       undici:
-        specifier: ^6.29.1
-        version: 6.29.1
+        specifier: ^6.29.2
+        version: 6.29.2
     devDependencies:
       dotenv:
         specifier: ^18.0.10
@@ -310,8 +310,8 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  undici@6.29.1:
-    resolution: {integrity: sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA==}
+  undici@6.29.2:
+    resolution: {integrity: sha512-C+UmjyhIX6k9Mtr3VtxoPU6FmxV44MSEX/y/TSJG67OkAAYdrCUyBf9V9WGGejinKm/x3vj9CYCTmF5NV0cq2w==}
     engines: {node: '>=18.17'}
 
   undici@8.14.0:
@@ -552,7 +552,7 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
 
-  undici@6.29.1: {}
+  undici@6.29.2: {}
 
   undici@8.14.0: {}
 
