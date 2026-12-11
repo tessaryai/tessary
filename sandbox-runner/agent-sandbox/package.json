@@ -11,7 +11,7 @@
   "dependencies": {
     "@opencode-ai/sdk": "1.18.35",
     "e2b": "^2.67.1",
-    "undici": "^6.29.1"
+    "undici": "^6.29.2"
   },
   "devDependencies": {
     "dotenv": "^18.0.10",
