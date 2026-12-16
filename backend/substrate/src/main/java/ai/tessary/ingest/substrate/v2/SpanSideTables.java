@@ -93,7 +93,8 @@ class SpanSideTables {
             String now) {
         ToolError error = toolError(raw);
         // Prefer the gen_ai tool attributes, so the row is the tool rather than the wrapping span.
-        String name = firstNonBlank(str(raw.metadata(), GenAiAttributes.TOOL_NAME), raw.name());
+        String name =
+                firstNonBlank(str(raw.metadata(), GenAiAttributes.TOOL_NAME), GenAiAttributes.toolNameOf(raw.name()));
         String args = firstNonBlank(toolPartField(raw.inputMessagesJson(), "tool_call", "arguments"), input);
         String result = firstNonBlank(
                 countingJsonb(

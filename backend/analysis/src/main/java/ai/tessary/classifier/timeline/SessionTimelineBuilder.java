@@ -2,6 +2,7 @@
 package ai.tessary.classifier.timeline;
 
 import ai.tessary.classifier.timeline.DialogueMessages.DialogueMessage;
+import ai.tessary.ingest.GenAiAttributes;
 import ai.tessary.open.coverage.ExcludeFromJacocoGeneratedReport;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -696,7 +697,9 @@ public final class SessionTimelineBuilder {
             case TOOL -> {
                 TimelineSpan.Tool tool = span.tool();
                 String toolName = tool == null ? null : tool.name();
-                data.put("name", toolName == null ? span.name() : toolName)
+                // Rows stored before ingest read the GenAI span name hold "execute_tool <name>"; read them the same
+                // way.
+                data.put("name", GenAiAttributes.toolNameOf(toolName == null ? span.name() : toolName))
                         .put("mcp", MCP.equals(span.kind()))
                         .put("status", span.status())
                         .put("error_type", span.errorType());

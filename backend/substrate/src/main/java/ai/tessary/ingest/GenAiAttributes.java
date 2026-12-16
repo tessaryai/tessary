@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package ai.tessary.ingest;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * The attribute vocabulary: OTel GenAI semconv ({@code gen_ai.*}) plus a {@code tessary.*} overlay only where gen_ai is
  * silent; see devdocs/reference/trace-schema.md. Both provider discriminators are kept: the evals plugin's reader and
@@ -51,6 +53,20 @@ public final class GenAiAttributes {
     public static final String OP_RETRIEVAL = "retrieval";
     public static final String OP_INVOKE_AGENT = "invoke_agent";
     public static final String OP_INVOKE_WORKFLOW = "invoke_workflow";
+
+    /**
+     * A tool's name from a span's name when the span carries no {@value #TOOL_NAME}: the GenAI convention names a tool
+     * span {@code execute_tool {gen_ai.tool.name}}, so that prefix comes off, and any other name is kept as it is.
+     */
+    public static @Nullable String toolNameOf(@Nullable String spanName) {
+        if (spanName == null) return null;
+        String prefix = OP_EXECUTE_TOOL + " ";
+        if (spanName.startsWith(prefix)) {
+            String rest = spanName.substring(prefix.length()).strip();
+            if (!rest.isEmpty()) return rest;
+        }
+        return spanName;
+    }
 
     /** {@code extension} marks an MCP/plugin tool. */
     public static final String TOOL_TYPE = "gen_ai.tool.type";
