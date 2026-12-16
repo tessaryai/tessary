@@ -77,6 +77,30 @@ class SpanSideTablesTest {
         assertEquals(arguments, row.argumentsRaw());
     }
 
+    /**
+     * A tool call is named by gen_ai.tool.name; with none, by the span's name, less the GenAI {@code execute_tool }
+     * prefix, so a span named {@code execute_tool run_tests} is the run_tests tool and not a tool of that whole name.
+     */
+    @ParameterizedTest
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                "execute_tool run_tests | | run_tests",
+                "execute_tool | lookup_order | lookup_order",
+                "execute_tool run_tests | lookup_order | lookup_order",
+                "search_code | | search_code",
+                "execute_tool | | execute_tool"
+            })
+    void aToolIsNamedByItsGenAiNameElseByTheGenAiSpanName(String spanName, @Nullable String toolName, String named) {
+        Map<String, Object> attrs = toolName == null ? Map.of() : Map.of("gen_ai.tool.name", toolName);
+        RawEntry raw = new RawEntry("s", spanName, null, null, null, attrs, null, "t", AT, null, null, null, null);
+        var extracted = sideTables.extract("p", "t", "s", KindNormalizer.TOOL, raw, null, null, 12L, AT, AT);
+
+        ToolCallRow row = extracted.toolCall();
+        assertNotNull(row);
+        assertEquals(named, row.name());
+    }
+
     /** A retrieved passage of span s in trace t of project p. */
     private static RetrievedDocRow doc(
             int index, @Nullable String id, String content, double score, @Nullable String metadata) {

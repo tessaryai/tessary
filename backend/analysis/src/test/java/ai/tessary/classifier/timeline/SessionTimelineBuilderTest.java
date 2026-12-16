@@ -95,6 +95,33 @@ class SessionTimelineBuilderTest {
     }
 
     @Test
+    void aToolWithNoGenAiNameIsNamedFromTheGenAiSpanName() {
+        List<TimelineSpan> spans = List.of(
+                span("T", "ag", "agent", null, 0, 100, list(Q1), list(R1)),
+                rich("T", "t1", "tool", "ag", 10, 20, null, null)
+                        .name("execute_tool run_tests")
+                        .build(),
+                rich("T", "t2", "tool", "ag", 30, 40, null, null)
+                        .name("execute_tool")
+                        .tool("execute_tool get_ticket", null, null)
+                        .build(),
+                rich("T", "t3", "tool", "ag", 50, 60, null, null)
+                        .name("search_code")
+                        .build());
+
+        List<String> names = SessionTimelineBuilder.build("p1", "s", spans).events().stream()
+                .filter(e -> "tool".equals(e.kind()))
+                .map(e -> e.data().path("name").asText())
+                .toList();
+
+        assertEquals(
+                List.of("run_tests", "get_ticket", "search_code"),
+                names,
+                "a tool span with no gen_ai.tool.name keeps the GenAI span name's prefix, so a rule naming the tool"
+                        + " never matches it; a row stored from that name reads the same, and any other name is kept");
+    }
+
+    @Test
     void aModelCallInsideAToolOfTheAgentIsNotThePersonsDialogue() {
         String question = user("what does my contract say about refunds?");
         String answer = "Refunds within 30 days.";
